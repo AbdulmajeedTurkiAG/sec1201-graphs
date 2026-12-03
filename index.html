@@ -922,7 +922,9 @@
       flex-shrink: 0;
     }
 
-    .pdf-toast {
+    .pdf-toast,
+      .remote-modal-backdrop,
+      .phone-remote-view {
       position: fixed;
       bottom: 64px;
       right: 20px;
@@ -1016,6 +1018,184 @@
       text-align: center;
     }
 
+
+    /* ==================== PHONE REMOTE MODAL (HOST) ==================== */
+    .remote-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .remote-modal-backdrop.open {
+      display: flex;
+    }
+
+    .remote-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #0b1529;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      color: var(--text-main);
+    }
+
+    .remote-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .remote-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto;
+    }
+
+    .remote-status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .remote-status-dot.on {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* ==================== MOBILE PHONE REMOTE VIEW ==================== */
+    .phone-remote-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #060b16 0%, #0b1529 60%, #0e1c36 100%);
+      color: #f8fafc;
+      flex-direction: column;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px;
+      gap: 12px;
+      overflow-y: auto;
+      z-index: 200;
+    }
+
+    body.is-remote-client .app-shell {
+      display: none !important;
+    }
+
+    body.is-remote-client .phone-remote-view {
+      display: flex !important;
+    }
+
+    .rem-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .rem-role-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .rem-role-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rem-role-btn.active {
+      background: rgba(8, 145, 178, 0.35);
+      border-color: #22d3ee;
+      color: #ffffff;
+    }
+
+    .rem-slide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .rem-jump-btn {
+      padding: 12px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rem-jump-btn.current {
+      background: rgba(8, 145, 178, 0.42);
+      border-color: #22d3ee;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+    }
+
+    .rem-big-nav {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .rem-big-btn {
+      padding: 18px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.92);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .rem-big-btn.next {
+      background: linear-gradient(135deg, #0891b2 0%, #0284c7 100%);
+      border-color: #38bdf8;
+    }
+
+    .rem-big-btn:active {
+      transform: scale(0.97);
+    }
+
     /* Print / PDF Export Formatting (Safari iPad + Desktop Chrome/Edge) */
     @page {
       size: landscape;
@@ -1103,13 +1283,17 @@
 
       .nav-dock,
       .focus-pill,
-      .pdf-toast {
+      .pdf-toast,
+      .remote-modal-backdrop,
+      .phone-remote-view {
         display: none !important;
       }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -1255,13 +1439,21 @@
                   </p>
                 </div>
 
-                <div class="glass-card" style="flex:1;">
-                  <div class="card-title">Why Graph Theory Matters</div>
-                  <ul class="bullet-list">
-                    <li><strong>Models Complex Systems:</strong> Turns large, messy systems (computer networks, GPS roads, social platforms) into clear mathematical structures.</li>
-                    <li><strong>Reveals Hidden Paths:</strong> Lets algorithms calculate shortest routes, bottlenecks, and weak points automatically.</li>
-                    <li><strong>Core to Cybersecurity:</strong> Modern networks are interconnected graphs&mdash;protecting single devices is not enough without mapping how they connect.</li>
-                  </ul>
+                <div class="glass-card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div>
+                    <div class="card-title">Why Graph Theory Matters</div>
+                    <ul class="bullet-list">
+                      <li><strong>Models Connected Systems:</strong> Turns complex networks into clean, analyzable math structures.</li>
+                      <li><strong>Finds Optimal Routes &amp; Bottlenecks:</strong> Enables fast algorithms for shortest paths and critical failure points.</li>
+                      <li><strong>Essential for Cybersecurity:</strong> Protecting isolated devices fails if we ignore how they connect.</li>
+                    </ul>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.16); font-size:11.5px; color:#bae6fd;">
+                    <span style="background:rgba(14,116,144,0.22); border:1px solid rgba(34,211,238,0.3); padding:3px 9px; border-radius:999px;">GPS Navigation</span>
+                    <span style="background:rgba(14,116,144,0.22); border:1px solid rgba(34,211,238,0.3); padding:3px 9px; border-radius:999px;">Social Networks</span>
+                    <span style="background:rgba(14,116,144,0.22); border:1px solid rgba(34,211,238,0.3); padding:3px 9px; border-radius:999px;">Internet Routing</span>
+                    <span style="background:rgba(244,63,94,0.2); border:1px solid rgba(244,63,94,0.35); color:#fda4af; padding:3px 9px; border-radius:999px; font-weight:700;">Cyber Defense</span>
+                  </div>
                 </div>
               </div>
 
@@ -1643,9 +1835,9 @@
                 <div class="glass-card" style="flex:1;">
                   <div class="card-title">Why Traditional Defenses Miss It</div>
                   <ul class="bullet-list crimson">
-                    <li><strong>Perimeter Blindness:</strong> Firewalls focus on the outer border, leaving internal east&ndash;west traffic weakly monitored.</li>
-                    <li><strong>Isolated Vulnerability Lists:</strong> Security scanners list bugs per machine, hiding how three "medium" flaws chain into a critical breach.</li>
-                    <li><strong>Defender vs. Attacker Mindset:</strong> Defenders often audit single servers in lists, while attackers navigate the network as a connected graph.</li>
+                    <li><strong>Perimeter Blindness:</strong> Firewalls guard the outer wall while internal east&ndash;west hops go unseen.</li>
+                    <li><strong>Isolated Bug Lists:</strong> Scanners rank machines separately, hiding how small flaws chain into a full breach.</li>
+                    <li><strong>Lists vs. Graphs:</strong> Defenders audit isolated checklists; attackers navigate connected graphs.</li>
                   </ul>
                 </div>
               </div>
@@ -1892,8 +2084,8 @@
                   </ul>
                 </div>
 
-                <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:10px 14px; font-size:12.8px; color:#a7f3d0;">
-                  <strong>Blue Team View:</strong> "Which single node or edge breaks the attacker's graph?"
+                <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(16,185,129,0.32); border-radius:10px; padding:10px 14px; font-size:12.5px; color:#a7f3d0;">
+                  <strong>Next &mdash; Live Lab (Slide 8):</strong> Watch 1 Cut-Vertex jump Risk Cost from <span class="mono" style="color:#fda4af;">9</span> to <span class="mono" style="color:#34d399;">&infin;</span>.
                 </div>
               </div>
             </div>
@@ -2021,10 +2213,10 @@
                     Strengths &amp; Security Value
                   </div>
                   <ul class="bullet-list emerald" style="gap:14px; margin-top:12px;">
-                    <li><strong>Proactive Threat Analysis:</strong> Discovers multi-hop breach paths before an attacker exploits them.</li>
-                    <li><strong>Smart Budget Prioritization:</strong> Identifies Cut-Vertices and Bridges so security teams patch the highest-impact servers first.</li>
-                    <li><strong>Measurable Risk Reduction:</strong> Converts security decisions into clear numerical cost increases (e.g., raising risk cost from 9 to 13 or &infin;).</li>
-                    <li><strong>Clear Visual Communication:</strong> Helps SOC analysts and executives understand complex network dependencies immediately.</li>
+                    <li><strong>Proactive Defense:</strong> Reveals multi-hop breach paths before real attackers find them.</li>
+                    <li><strong>Optimal Patching:</strong> Targets Cut-Vertices &amp; Bridges for maximum security per dollar.</li>
+                    <li><strong>Quantifiable Risk:</strong> Measures defense impact numerically (Risk Cost <span class="mono">9 &rarr; 13</span> or <span class="mono">&infin;</span>).</li>
+                    <li><strong>Visual Clarity:</strong> Makes complex network dependencies easy for SOC teams to act on.</li>
                   </ul>
                 </div>
 
@@ -2044,10 +2236,10 @@
                     Real-World Limitations
                   </div>
                   <ul class="bullet-list amber" style="gap:14px; margin-top:12px;">
-                    <li><strong>Zero-Day Vulnerabilities:</strong> Unknown exploits create hidden edges missing from <span class="mono">E</span>, so the graph cannot predict them in advance.</li>
-                    <li><strong>Dynamic Topologies:</strong> Cloud containers, remote laptops, and temporary permissions change <span class="mono">V</span> and <span class="mono">E</span> every minute.</li>
-                    <li><strong>Weight Estimation Subjectivity:</strong> Turning vulnerability scores (like CVSS) into exact numerical weights <span class="mono">w(e)</span> requires careful tuning.</li>
-                    <li><strong>Scalability:</strong> Enterprise networks with thousands of hosts require automated scanners to build and refresh graphs continuously.</li>
+                    <li><strong>Zero-Day Exploits:</strong> Unknown bugs create hidden edges absent from <span class="mono">E</span>.</li>
+                    <li><strong>Dynamic Networks:</strong> Cloud services and remote devices constantly change <span class="mono">V</span> and <span class="mono">E</span>.</li>
+                    <li><strong>Weight Subjectivity:</strong> Mapping CVSS scores to exact weights <span class="mono">w(e)</span> requires tuning.</li>
+                    <li><strong>Large-Scale Updates:</strong> Enterprise networks need automated scanners to keep graphs fresh.</li>
                   </ul>
                 </div>
 
@@ -2167,6 +2359,10 @@
       <div class="nav-dots" id="navDots"></div>
 
       <div class="nav-group">
+        <button type="button" class="nav-btn" id="btnRemoteModal" title="Phone Remote Control (ON/OFF &amp; QR)">
+          <span class="remote-status-dot" id="remoteDockDot"></span>
+          <span id="remoteDockLabel">Remote: OFF</span>
+        </button>
         <button type="button" class="nav-btn" id="btnPrint" title="Export all 10 slides to clean PDF">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
@@ -2183,6 +2379,80 @@
         </button>
       </div>
     </footer>
+  </div>
+
+
+  <!-- Host Remote Control Modal (Master ON/OFF Switch + QR Code) -->
+  <div class="remote-modal-backdrop" id="remoteModalBackdrop">
+    <div class="remote-modal">
+      <div class="remote-modal-head">
+        <div>
+          <div style="font-size:16px; font-weight:800; color:#f8fafc;">Phone Remote Control</div>
+          <div style="font-size:12px; color:var(--text-muted);">Multi-presenter WebRTC sync (3 students)</div>
+        </div>
+        <button type="button" class="nav-btn" id="btnCloseRemoteModal" style="padding:4px 10px;">&#10005;</button>
+      </div>
+
+      <div class="remote-toggle-row">
+        <div>
+          <div style="font-size:13.5px; font-weight:700;" id="remoteMasterTitle">Remote is OFF</div>
+          <div style="font-size:11.5px; color:var(--text-muted);" id="remoteConnInfo">Zero background connections</div>
+        </div>
+        <button type="button" class="nav-btn primary" id="btnToggleRemotePower">Turn ON</button>
+      </div>
+
+      <div id="remoteQrSection" style="display:none; text-align:center;">
+        <div class="qr-box" id="remoteQrContainer"></div>
+        <div class="mono" style="font-size:12px; color:#67e8f9; margin-top:4px;" id="remoteRoomCodeLabel">Room: ----</div>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;">
+          Scan with each presenter's phone. Each student picks their section (Student 1 / 2 / 3) with zero conflict.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Mobile Phone Remote UI (Shown only when URL has ?remote=ROOM_ID) -->
+  <div class="phone-remote-view" id="phoneRemoteView">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-size:15px; font-weight:800; color:#67e8f9;">SEC1201 Presenter Remote</div>
+        <div class="mono" style="font-size:11.5px; color:#94a3b8;" id="remConnStatus">Connecting to screen...</div>
+      </div>
+      <div class="mono" style="font-size:16px; font-weight:800; background:rgba(8,145,178,0.28); border:1px solid #22d3ee; padding:6px 12px; border-radius:10px;" id="remLiveSlide">01 / 10</div>
+    </div>
+
+    <div class="rem-card">
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#94a3b8; margin-bottom:7px;">Select Presenter Role</div>
+      <div class="rem-role-tabs" id="remRoleTabs">
+        <button type="button" class="rem-role-btn active" data-role="s1">Student 1<br><span style="font-weight:500;font-size:10px;">1&ndash;4</span></button>
+        <button type="button" class="rem-role-btn" data-role="s2">Student 2<br><span style="font-weight:500;font-size:10px;">5&ndash;7</span></button>
+        <button type="button" class="rem-role-btn" data-role="s3">Student 3<br><span style="font-weight:500;font-size:10px;">8&ndash;10</span></button>
+        <button type="button" class="rem-role-btn" data-role="all">All<br><span style="font-weight:500;font-size:10px;">1&ndash;10</span></button>
+      </div>
+    </div>
+
+    <div class="rem-card">
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#67e8f9; margin-bottom:6px;">My Assigned Slides (Direct Jump)</div>
+      <div class="rem-slide-grid" id="remSlideGrid"></div>
+    </div>
+
+    <div class="rem-card" id="remLabControls" style="display:none; border-color:rgba(244,63,94,0.4);">
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#fda4af; margin-bottom:7px;">Slide 8 Live Lab Controls</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="rem-jump-btn" id="remBtnRunAttack" style="background:rgba(225,29,72,0.35); border-color:#f43f5e; text-align:center;">Run Attack</button>
+        <button type="button" class="rem-jump-btn" id="remBtnResetNet" style="text-align:center;">Reset Lab</button>
+      </div>
+    </div>
+
+    <div class="rem-card" style="padding:10px 14px;">
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#a5b4fc; margin-bottom:4px;">Current Slide Cue</div>
+      <div style="font-size:13px; color:#cbd5e1; line-height:1.45;" id="remCueText">Slide 1: Cover &mdash; Introduce project title, SEC1201, and team members.</div>
+    </div>
+
+    <div class="rem-big-nav">
+      <button type="button" class="rem-big-btn" id="remBtnPrev">&larr; Prev</button>
+      <button type="button" class="rem-big-btn next" id="remBtnNext">Next Slide &rarr;</button>
+    </div>
   </div>
 
   <script>
@@ -2936,6 +3206,255 @@
       });
 
       renderGraph();
+
+      /* =========================================================
+         3. MULTI-PRESENTER PHONE REMOTE (WEBRTC PEERJS + ON/OFF)
+      ========================================================= */
+      const SLIDE_META = [
+        { num: 1, title: 'Cover', role: 's1', cue: 'Introduce project title, SEC1201, UQU, and the 3 group members.' },
+        { num: 2, title: 'Introduction', role: 's1', cue: 'Explain G=(V,E), why graphs model connected systems, and daily-life examples.' },
+        { num: 3, title: 'Foundations', role: 's1', cue: 'Cover Vertices, Directed/Weighted edges, In/Out-Degree, and Handshaking Theorem.' },
+        { num: 4, title: 'Matrix & Example', role: 's1', cue: 'Walk through the 4x4 Adjacency Matrix and shortest path A->B->C->D (Cost = 6).' },
+        { num: 5, title: 'Cyber Problem', role: 's2', cue: 'Explain Lateral Movement (MITRE TA0008) and why firewalls miss multi-hop chains.' },
+        { num: 6, title: 'Attack Graph Model', role: 's2', cue: 'Map Hosts->V, Vulnerabilities->E, Exploit Difficulty->w(e), Cost(P)=Sum w(e).' },
+        { num: 7, title: 'Dijkstra & Cut-Vertex', role: 's2', cue: 'Explain Dijkstra relaxation and how isolating 1 Cut-Vertex breaks the network.' },
+        { num: 8, title: 'Live Simulator', role: 's3', cue: 'Run Attack (Cost=9), enable Defense Mode, isolate Web Server (Cost=Infinity).' },
+        { num: 9, title: 'Discussion', role: 's3', cue: 'Balance Strengths (proactive, measurable) vs Limitations (Zero-Day, dynamic).' },
+        { num: 10, title: 'Conclusion & Refs', role: 's3', cue: 'Summarize Theory -> App -> Simulation, cite references, and open 2-min Q&A.' }
+      ];
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const remoteTargetId = urlParams.get('remote');
+
+      if (remoteTargetId) {
+        // ---- PHONE REMOTE CLIENT MODE ----
+        document.body.classList.add('is-remote-client');
+        const remConnStatus = document.getElementById('remConnStatus');
+        const remLiveSlide = document.getElementById('remLiveSlide');
+        const remRoleTabs = document.getElementById('remRoleTabs');
+        const remSlideGrid = document.getElementById('remSlideGrid');
+        const remCueText = document.getElementById('remCueText');
+        const remLabControls = document.getElementById('remLabControls');
+        const remBtnPrev = document.getElementById('remBtnPrev');
+        const remBtnNext = document.getElementById('remBtnNext');
+        const remBtnRunAttack = document.getElementById('remBtnRunAttack');
+        const remBtnResetNet = document.getElementById('remBtnResetNet');
+
+        let activeRole = 's1';
+        let liveIndex = 0;
+        let conn = null;
+        let lastSendTime = 0;
+
+        function sendRemoteCmd(payload) {
+          const now = Date.now();
+          if (now - lastSendTime < 300) return; // Anti-flicker debounce
+          lastSendTime = now;
+          if (conn && conn.open) {
+            conn.send(payload);
+          }
+        }
+
+        function renderRemoteUI() {
+          const numStr = String(liveIndex + 1).padStart(2, '0');
+          remLiveSlide.textContent = numStr + ' / 10';
+          const meta = SLIDE_META[liveIndex] || SLIDE_META[0];
+          remCueText.textContent = 'Slide ' + meta.num + ' (' + meta.title + '): ' + meta.cue;
+          remLabControls.style.display = liveIndex === 7 ? 'block' : 'none';
+
+          const list = activeRole === 'all' ? SLIDE_META : SLIDE_META.filter(x => x.role === activeRole);
+          remSlideGrid.innerHTML = '';
+          list.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rem-jump-btn' + (item.num - 1 === liveIndex ? ' current' : '');
+            btn.textContent = item.num + '. ' + item.title;
+            btn.addEventListener('click', () => {
+              sendRemoteCmd({ type: 'goto', index: item.num - 1 });
+            });
+            remSlideGrid.appendChild(btn);
+          });
+        }
+
+        remRoleTabs.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-role]');
+          if (!b) return;
+          activeRole = b.getAttribute('data-role');
+          remRoleTabs.querySelectorAll('.rem-role-btn').forEach(el => el.classList.toggle('active', el === b));
+          renderRemoteUI();
+        });
+
+        remBtnPrev.addEventListener('click', () => {
+          if (liveIndex > 0) sendRemoteCmd({ type: 'goto', index: liveIndex - 1 });
+        });
+
+        remBtnNext.addEventListener('click', () => {
+          if (liveIndex < totalSlides - 1) sendRemoteCmd({ type: 'goto', index: liveIndex + 1 });
+        });
+
+        remBtnRunAttack.addEventListener('click', () => sendRemoteCmd({ type: 'sim_attack' }));
+        remBtnResetNet.addEventListener('click', () => sendRemoteCmd({ type: 'sim_reset' }));
+
+        renderRemoteUI();
+
+        if (typeof window.Peer === 'function') {
+          const peer = new window.Peer();
+          peer.on('open', () => {
+            remConnStatus.textContent = 'Joining room ' + remoteTargetId + '...';
+            conn = peer.connect(remoteTargetId, { reliable: true });
+            conn.on('open', () => {
+              remConnStatus.textContent = 'Connected (Live Sync)';
+              remConnStatus.style.color = '#34d399';
+            });
+            conn.on('data', (msg) => {
+              if (msg && msg.type === 'state' && typeof msg.index === 'number') {
+                liveIndex = msg.index;
+                renderRemoteUI();
+              }
+            });
+            conn.on('close', () => {
+              remConnStatus.textContent = 'Disconnected (Host turned Remote OFF)';
+              remConnStatus.style.color = '#fda4af';
+            });
+          });
+          peer.on('error', () => {
+            remConnStatus.textContent = 'Connection error — check Host Remote is ON';
+            remConnStatus.style.color = '#fda4af';
+          });
+        } else {
+          remConnStatus.textContent = 'Remote library requires internet connection';
+        }
+      } else {
+        // ---- HOST PRESENTATION MODE (MASTER ON/OFF SWITCH) ----
+        const btnRemoteModal = document.getElementById('btnRemoteModal');
+        const remoteDockDot = document.getElementById('remoteDockDot');
+        const remoteDockLabel = document.getElementById('remoteDockLabel');
+        const remoteModalBackdrop = document.getElementById('remoteModalBackdrop');
+        const btnCloseRemoteModal = document.getElementById('btnCloseRemoteModal');
+        const remoteMasterTitle = document.getElementById('remoteMasterTitle');
+        const remoteConnInfo = document.getElementById('remoteConnInfo');
+        const btnToggleRemotePower = document.getElementById('btnToggleRemotePower');
+        const remoteQrSection = document.getElementById('remoteQrSection');
+        const remoteQrContainer = document.getElementById('remoteQrContainer');
+        const remoteRoomCodeLabel = document.getElementById('remoteRoomCodeLabel');
+
+        let hostPeer = null;
+        let remoteEnabled = false;
+        const activeConns = new Set();
+        let lastRemoteApply = 0;
+
+        function broadcastSlideState() {
+          activeConns.forEach(c => {
+            if (c.open) c.send({ type: 'state', index: currentSlide });
+          });
+        }
+
+        // Hook goToSlide to broadcast live state whenever host changes slide
+        const origGoToSlide = goToSlide;
+        goToSlide = function (index) {
+          origGoToSlide(index);
+          if (remoteEnabled) broadcastSlideState();
+        };
+
+        function updateHostRemoteUI() {
+          const count = activeConns.size;
+          remoteDockDot.classList.toggle('on', remoteEnabled);
+          remoteDockLabel.textContent = remoteEnabled ? ('Remote: ON (' + count + ')') : 'Remote: OFF';
+          remoteMasterTitle.textContent = remoteEnabled ? 'Remote is ON (Active)' : 'Remote is OFF';
+          remoteConnInfo.textContent = remoteEnabled
+            ? (count + ' phone(s) connected & synced')
+            : 'Zero background connections';
+          btnToggleRemotePower.textContent = remoteEnabled ? 'Turn OFF' : 'Turn ON';
+          remoteQrSection.style.display = remoteEnabled ? 'block' : 'none';
+        }
+
+        function stopHostRemote() {
+          remoteEnabled = false;
+          activeConns.forEach(c => { try { c.close(); } catch (_) {} });
+          activeConns.clear();
+          if (hostPeer) {
+            try { hostPeer.destroy(); } catch (_) {}
+            hostPeer = null;
+          }
+          remoteQrContainer.innerHTML = '';
+          updateHostRemoteUI();
+        }
+
+        function startHostRemote() {
+          if (typeof window.Peer !== 'function') {
+            showToast('Remote needs internet connection to pair phones.', 3500);
+            return;
+          }
+          const shortCode = 'SEC-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+          remoteEnabled = true;
+          remoteRoomCodeLabel.textContent = 'Starting room ' + shortCode + '...';
+          updateHostRemoteUI();
+
+          hostPeer = new window.Peer(shortCode);
+          hostPeer.on('open', (id) => {
+            remoteRoomCodeLabel.textContent = 'Room ID: ' + id;
+            const baseUrl = window.location.origin + window.location.pathname;
+            const remoteUrl = baseUrl + '?remote=' + encodeURIComponent(id);
+            remoteQrContainer.innerHTML = '';
+            if (typeof window.QRCode === 'function') {
+              new window.QRCode(remoteQrContainer, {
+                text: remoteUrl,
+                width: 176,
+                height: 176,
+                colorDark: '#060b16',
+                colorLight: '#ffffff'
+              });
+            }
+            updateHostRemoteUI();
+          });
+
+          hostPeer.on('connection', (conn) => {
+            activeConns.add(conn);
+            conn.on('open', () => {
+              conn.send({ type: 'state', index: currentSlide });
+              updateHostRemoteUI();
+            });
+            conn.on('data', (msg) => {
+              if (!remoteEnabled || !msg) return;
+              const now = Date.now();
+              if (now - lastRemoteApply < 280) return; // Anti-flicker guard
+              lastRemoteApply = now;
+              if (msg.type === 'goto' && typeof msg.index === 'number') {
+                goToSlide(msg.index);
+              } else if (msg.type === 'sim_attack' && currentSlide === 7) {
+                runDijkstra();
+              } else if (msg.type === 'sim_reset' && currentSlide === 7) {
+                btnResetNet.click();
+              }
+            });
+            conn.on('close', () => {
+              activeConns.delete(conn);
+              updateHostRemoteUI();
+            });
+          });
+
+          hostPeer.on('error', () => {
+            showToast('Remote connection error — turned OFF.', 3500);
+            stopHostRemote();
+          });
+        }
+
+        btnRemoteModal.addEventListener('click', () => {
+          remoteModalBackdrop.classList.add('open');
+        });
+        btnCloseRemoteModal.addEventListener('click', () => {
+          remoteModalBackdrop.classList.remove('open');
+        });
+        remoteModalBackdrop.addEventListener('click', (e) => {
+          if (e.target === remoteModalBackdrop) remoteModalBackdrop.classList.remove('open');
+        });
+        btnToggleRemotePower.addEventListener('click', () => {
+          if (remoteEnabled) stopHostRemote();
+          else startHostRemote();
+        });
+
+        updateHostRemoteUI();
+      }
+
     })();
   </script>
 </body>
