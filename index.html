@@ -797,42 +797,124 @@
       border-bottom-color: #ffffff;
     }
 
-    /* Floating Side Touch Arrows for iPad & Projector */
-    .side-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 68px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.72);
-      color: #e2e8f0;
-      font-size: 24px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 15;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    /* Focus Mode: Clean full-slide view with one tiny non-intrusive bottom-right pill */
+    .app-shell.focus-mode .nav-dock {
+      display: none;
     }
 
-    .side-nav-btn:hover:not(:disabled) {
-      background: rgba(8, 145, 178, 0.45);
-      border-color: rgba(34, 211, 238, 0.65);
+    .app-shell.focus-mode .stage-viewport {
+      padding: 4px;
+    }
+
+    .focus-pill {
+      position: fixed;
+      bottom: 10px;
+      right: 12px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(7, 13, 26, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      opacity: 0.75;
+      transition: opacity 0.18s ease;
+    }
+
+    .focus-pill:hover {
+      opacity: 1;
+    }
+
+    .app-shell.focus-mode .focus-pill {
+      display: flex;
+    }
+
+    .focus-pill-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.75);
+      color: #e2e8f0;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .focus-pill-btn:hover:not(:disabled) {
+      background: rgba(8, 145, 178, 0.55);
       color: #ffffff;
     }
 
-    .side-nav-btn:disabled {
-      opacity: 0.22;
+    .focus-pill-btn:disabled {
+      opacity: 0.3;
       cursor: not-allowed;
     }
 
-    .side-nav-btn.left { left: 10px; }
-    .side-nav-btn.right { right: 10px; }
+    .focus-pill-btn.exit-btn {
+      font-size: 12px;
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      margin-left: 2px;
+    }
+
+    .focus-pill-btn.exit-btn:hover {
+      background: rgba(244, 63, 94, 0.5);
+      color: #ffffff;
+    }
+
+    .focus-pill-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      padding: 0 5px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Dijkstra Scanning Animation Glow */
+    @keyframes pulseScan {
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.85)); }
+      50% { filter: drop-shadow(0 0 13px rgba(251, 191, 36, 1)); }
+    }
+
+    .scan-glow {
+      animation: pulseScan 0.55s ease-in-out infinite;
+    }
+
+    /* Clean Off-Screen PDF Capture Helper */
+    .pdf-capture-host {
+      position: fixed;
+      top: 0;
+      left: -9999px;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      z-index: -1;
+      background: #060b16;
+    }
+
+    .pdf-capture-host .slide {
+      display: flex !important;
+      position: relative !important;
+      inset: auto !important;
+      width: 1280px !important;
+      height: 720px !important;
+    }
+
+    .pdf-capture-host .glass-card {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(15, 23, 42, 0.84) !important;
+    }
 
     /* Bottom Navigation Dock */
     .nav-dock {
@@ -1030,20 +1112,18 @@
       }
 
       .nav-dock,
-      .side-nav-btn,
+      .focus-pill,
       .pdf-toast {
         display: none !important;
       }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <div class="stage-viewport" id="stageViewport">
-      <button type="button" class="side-nav-btn left" id="btnSidePrev" aria-label="Previous Slide">&lsaquo;</button>
-      <button type="button" class="side-nav-btn right" id="btnSideNext" aria-label="Next Slide">&rsaquo;</button>
       <div class="stage-sizer" id="stageSizer">
       <div class="deck-stage" id="deckStage">
 
@@ -2080,6 +2160,14 @@
 
     <div class="pdf-toast" id="pdfToast"></div>
 
+    <!-- Compact Focus Mode Corner Control Pill (Only visible in Focus Mode) -->
+    <div class="focus-pill" id="focusPill">
+      <button type="button" class="focus-pill-btn" id="btnFocusPrev" title="Previous Slide">&lsaquo;</button>
+      <span class="focus-pill-count" id="focusCounter">01/10</span>
+      <button type="button" class="focus-pill-btn" id="btnFocusNext" title="Next Slide">&rsaquo;</button>
+      <button type="button" class="focus-pill-btn exit-btn" id="btnFocusExit" title="Exit Focus Mode">&#10005;</button>
+    </div>
+
     <!-- Bottom Navigation Control Dock -->
     <footer class="nav-dock">
       <div class="nav-group">
@@ -2098,12 +2186,12 @@
           </svg>
           Print / PDF
         </button>
-        <button type="button" class="nav-btn" id="btnFullscreen" title="Toggle Fullscreen">
+        <button type="button" class="nav-btn" id="btnFullscreen" title="Toggle Focus Mode (Hide toolbar)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
             <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
           </svg>
-          Fullscreen
+          Focus Mode
         </button>
       </div>
     </footer>
@@ -2118,14 +2206,17 @@
       const totalSlides = slides.length;
       let currentSlide = 0;
 
+      const appShell = document.querySelector('.app-shell');
       const stage = document.getElementById('deckStage');
       const stageSizer = document.getElementById('stageSizer');
       const viewport = document.getElementById('stageViewport');
       const pdfToast = document.getElementById('pdfToast');
       const btnPrev = document.getElementById('btnPrev');
       const btnNext = document.getElementById('btnNext');
-      const btnSidePrev = document.getElementById('btnSidePrev');
-      const btnSideNext = document.getElementById('btnSideNext');
+      const btnFocusPrev = document.getElementById('btnFocusPrev');
+      const btnFocusNext = document.getElementById('btnFocusNext');
+      const btnFocusExit = document.getElementById('btnFocusExit');
+      const focusCounter = document.getElementById('focusCounter');
       const navCounter = document.getElementById('navCounter');
       const navDots = document.getElementById('navDots');
       const btnPrint = document.getElementById('btnPrint');
@@ -2172,17 +2263,19 @@
         navDots.children[currentSlide].classList.add('active');
 
         const numStr = String(currentSlide + 1).padStart(2, '0');
-        navCounter.textContent = numStr + ' / ' + String(totalSlides).padStart(2, '0');
+        const totStr = String(totalSlides).padStart(2, '0');
+        navCounter.textContent = numStr + ' / ' + totStr;
+        focusCounter.textContent = numStr + '/' + totStr;
         btnPrev.disabled = currentSlide === 0;
         btnNext.disabled = currentSlide === totalSlides - 1;
-        btnSidePrev.disabled = currentSlide === 0;
-        btnSideNext.disabled = currentSlide === totalSlides - 1;
+        btnFocusPrev.disabled = currentSlide === 0;
+        btnFocusNext.disabled = currentSlide === totalSlides - 1;
       }
 
       btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
       btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
-      btnSidePrev.addEventListener('click', () => goToSlide(currentSlide - 1));
-      btnSideNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+      btnFocusPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      btnFocusNext.addEventListener('click', () => goToSlide(currentSlide + 1));
 
       // iPad / Touch swipe left & right to switch slides
       let touchStartX = 0;
@@ -2220,60 +2313,57 @@
       btnPrint.addEventListener('click', async () => {
         if (typeof window.html2canvas === 'function' && window.jspdf && window.jspdf.jsPDF) {
           const originalHTML = btnPrint.innerHTML;
-          const savedIndex = currentSlide;
-          const savedSizerW = stageSizer.style.width;
-          const savedSizerH = stageSizer.style.height;
-          const savedTransform = stage.style.transform;
-
           btnPrint.disabled = true;
-          showToast('Preparing 10-slide PDF export...');
+          showToast('Building 16:9 Landscape PDF (10 slides)...');
+
+          const captureHost = document.createElement('div');
+          captureHost.className = 'pdf-capture-host';
+          document.body.appendChild(captureHost);
 
           try {
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [1280, 720], hotfixes: ['px_scaling'] });
 
-            // Render at native 1280x720 for crisp PDF pages
-            stageSizer.style.width = '1280px';
-            stageSizer.style.height = '720px';
-            stage.style.transform = 'scale(1)';
-
             for (let i = 0; i < totalSlides; i++) {
-              btnPrint.textContent = 'Exporting ' + (i + 1) + '/' + totalSlides + '...';
-              showToast('Rendering Slide ' + (i + 1) + ' of ' + totalSlides + '...');
-              goToSlide(i);
-              await new Promise(r => setTimeout(r, 80));
+              btnPrint.textContent = 'PDF ' + (i + 1) + '/' + totalSlides + '...';
+              showToast('Exporting Slide ' + (i + 1) + ' of ' + totalSlides + ' (Landscape 16:9)...');
 
-              const canvas = await window.html2canvas(slides[i], {
+              captureHost.innerHTML = '';
+              const clone = slides[i].cloneNode(true);
+              clone.classList.add('active');
+              captureHost.appendChild(clone);
+              await new Promise(r => setTimeout(r, 60));
+
+              const canvas = await window.html2canvas(clone, {
                 width: 1280,
                 height: 720,
                 scale: 1.5,
                 useCORS: true,
+                allowTaint: false,
                 backgroundColor: '#060b16',
                 logging: false
               });
-              const imgData = canvas.toDataURL('image/jpeg', 0.92);
+              const imgData = canvas.toDataURL('image/jpeg', 0.93);
               if (i > 0) pdf.addPage([1280, 720], 'landscape');
               pdf.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
             }
 
             pdf.save('SEC1201_Graph_Theory_Presentation.pdf');
-            showToast('PDF exported successfully (10 slides)!', 3500);
+            showToast('16:9 Landscape PDF downloaded (10 slides)!', 4000);
           } catch (err) {
-            showToast('Opening print dialog...', 2500);
+            showToast('Using browser print dialog (choose Landscape)...', 3500);
             stageSizer.style.width = '';
             stageSizer.style.height = '';
             stage.style.transform = '';
             try { window.print(); } catch (_) {}
+            setTimeout(scaleStage, 400);
           } finally {
-            stageSizer.style.width = savedSizerW;
-            stageSizer.style.height = savedSizerH;
-            stage.style.transform = savedTransform;
-            goToSlide(savedIndex);
-            scaleStage();
+            if (captureHost.parentNode) captureHost.parentNode.removeChild(captureHost);
             btnPrint.innerHTML = originalHTML;
             btnPrint.disabled = false;
           }
         } else {
+          showToast('Opening print dialog (select Landscape)...', 3000);
           stageSizer.style.width = '';
           stageSizer.style.height = '';
           stage.style.transform = '';
@@ -2282,15 +2372,20 @@
         }
       });
 
+      function setFocusMode(enabled) {
+        appShell.classList.toggle('focus-mode', enabled);
+        setTimeout(scaleStage, 40);
+      }
+
       btnFullscreen.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          }
-        } else {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-          }
+        const entering = !appShell.classList.contains('focus-mode');
+        setFocusMode(entering);
+      });
+
+      btnFocusExit.addEventListener('click', () => {
+        setFocusMode(false);
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
         }
       });
 
@@ -2308,6 +2403,8 @@
         } else if (e.key === 'End') {
           e.preventDefault();
           goToSlide(totalSlides - 1);
+        } else if (e.key === 'Escape' && appShell.classList.contains('focus-mode')) {
+          setFocusMode(false);
         }
       });
 
@@ -2350,6 +2447,11 @@
         patchedEdges: new Set(),
         attackPathNodes: new Set(),
         attackPathEdges: new Set(),
+        scanningNode: null,
+        visitedNodes: new Set(),
+        probingEdges: new Set(),
+        isAnimating: false,
+        animToken: 0,
         hasRun: false,
         lastCost: null,
         lastDisconnected: false
@@ -2367,7 +2469,16 @@
       const metricDelta = document.getElementById('metricDelta');
       const simLogBox = document.getElementById('simLogBox');
 
-      function runDijkstra() {
+      async function runDijkstra() {
+        const myToken = ++simState.animToken;
+        simState.isAnimating = true;
+        simState.hasRun = false;
+        simState.attackPathNodes.clear();
+        simState.attackPathEdges.clear();
+        simState.visitedNodes.clear();
+        simState.probingEdges.clear();
+        simState.scanningNode = null;
+
         const dist = {};
         const prevNode = {};
         const prevEdge = {};
@@ -2381,9 +2492,23 @@
         });
         dist['N0'] = 0;
 
+        simStatusPill.textContent = 'SCANNING GRAPH...';
+        simStatusPill.className = 'status-pill';
+        metricCost.textContent = '...';
+        metricCost.className = 'metric-value warn';
+        metricDelta.textContent = 'Scanning';
+        metricDelta.className = 'metric-value warn';
+
         logs.push('<div class="log-step"><span class="log-hi">Init:</span> d[N0]=0, all other vertices = &infin;</div>');
+        simLogBox.innerHTML = logs.join('');
+        renderGraph();
+
+        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        await sleep(320);
 
         while (visited.size < NODES.length) {
+          if (simState.animToken !== myToken) return;
+
           let u = null;
           let minDist = Infinity;
           for (const n of NODES) {
@@ -2393,11 +2518,20 @@
             }
           }
           if (u === null || minDist === Infinity) break;
-          visited.add(u);
 
+          // Step A: Highlight current vertex being scanned & its outgoing candidate edges
+          simState.scanningNode = u;
           const outEdges = EDGES.filter(e => e.from === u && !simState.patchedEdges.has(e.id) && !simState.patchedNodes.has(e.to));
-          const relaxNotes = [];
+          simState.probingEdges = new Set(outEdges.map(e => e.id));
+          renderGraph();
 
+          await sleep(420);
+          if (simState.animToken !== myToken) return;
+
+          visited.add(u);
+          simState.visitedNodes.add(u);
+
+          const relaxNotes = [];
           for (const edge of outEdges) {
             const alt = dist[u] + edge.weight;
             if (alt < dist[edge.to]) {
@@ -2410,38 +2544,59 @@
           }
 
           logs.push(
-            '<div class="log-step"><span class="log-hi">Visit ' + u + '</span> (d=' + dist[u] + ')' +
-            (relaxNotes.length ? ' &rArr; ' + relaxNotes.join(', ') : ' &rArr; no shorter edges') + '</div>'
+            '<div class="log-step"><span class="log-hi">Scan ' + u + '</span> (d=' + dist[u] + ')' +
+            (relaxNotes.length ? ' &rArr; ' + relaxNotes.join(', ') : ' &rArr; settled') + '</div>'
           );
+          simLogBox.innerHTML = logs.join('');
+          simLogBox.scrollTop = simLogBox.scrollHeight;
 
           if (u === 'N6') break;
+          await sleep(220);
         }
 
-        simState.attackPathNodes.clear();
-        simState.attackPathEdges.clear();
+        if (simState.animToken !== myToken) return;
+
+        // Clear scanning overlays and lock in final shortest path
+        simState.scanningNode = null;
+        simState.probingEdges.clear();
+        simState.isAnimating = false;
         simState.hasRun = true;
 
         if (dist['N6'] === Infinity) {
           simState.lastCost = Infinity;
           simState.lastDisconnected = true;
           logs.push('<div class="log-step"><span class="log-green">RESULT: NETWORK DISCONNECTED!</span> No valid path reaches Core DB (N6).</div>');
+          updateReadouts(logs.join(''));
+          renderGraph();
         } else {
           simState.lastCost = dist['N6'];
           simState.lastDisconnected = false;
           const pathIds = [];
+          const pathEdgeIds = [];
           let curr = 'N6';
           while (curr !== null) {
             pathIds.unshift(curr);
-            simState.attackPathNodes.add(curr);
-            if (prevEdge[curr]) simState.attackPathEdges.add(prevEdge[curr]);
+            if (prevEdge[curr]) pathEdgeIds.unshift(prevEdge[curr]);
             curr = prevNode[curr];
           }
-          const pathNames = pathIds.map(id => nodeMap[id].label).join(' &rarr; ');
-          logs.push('<div class="log-step"><span class="log-red">BREACH PATH:</span> ' + pathNames + ' (Cost = ' + dist['N6'] + ')</div>');
-        }
 
-        updateReadouts(logs.join(''));
-        renderGraph();
+          // Animate lighting up the winning shortest path hop-by-hop in glowing crimson!
+          simState.attackPathNodes.add(pathIds[0]);
+          renderGraph();
+          for (let k = 0; k < pathEdgeIds.length; k++) {
+            await sleep(180);
+            if (simState.animToken !== myToken) return;
+            simState.attackPathEdges.add(pathEdgeIds[k]);
+            simState.attackPathNodes.add(pathIds[k + 1]);
+            renderGraph();
+          }
+
+          const pathNames = pathIds.map(id => nodeMap[id].label).join(' &rarr; ');
+          logs.push('<div class="log-step"><span class="log-red">SHORTEST BREACH PATH:</span> ' + pathNames + ' (Cost = ' + dist['N6'] + ')</div>');
+          updateReadouts(logs.join(''));
+          simLogBox.scrollTop = simLogBox.scrollHeight;
+          renderGraph();
+        }
       }
 
       function updateReadouts(logHtml) {
@@ -2500,6 +2655,9 @@
             <marker id="simArrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
             </marker>
+            <marker id="simArrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+            </marker>
           </defs>
         `;
 
@@ -2527,6 +2685,7 @@
           const isPatched = simState.patchedEdges.has(edge.id) || simState.patchedNodes.has(edge.from) || simState.patchedNodes.has(edge.to);
           const isExplicitEdgePatched = simState.patchedEdges.has(edge.id);
           const isAttack = simState.attackPathEdges.has(edge.id);
+          const isProbing = simState.probingEdges.has(edge.id);
 
           let stroke = '#475569';
           let strokeWidth = 2.3;
@@ -2539,6 +2698,12 @@
             strokeWidth = 3.8;
             marker = 'url(#simArrRed)';
             cls = 'attack-glow';
+          } else if (isProbing) {
+            stroke = '#f59e0b';
+            strokeWidth = 3.4;
+            dash = '7 4';
+            marker = 'url(#simArrAmber)';
+            cls = 'scan-glow';
           } else if (isPatched) {
             stroke = isExplicitEdgePatched ? '#10b981' : '#334155';
             strokeWidth = 2;
@@ -2546,9 +2711,9 @@
             marker = isExplicitEdgePatched ? 'url(#simArrGreen)' : 'url(#simArrBase)';
           }
 
-          const badgeStroke = isAttack ? '#f43f5e' : (isExplicitEdgePatched ? '#10b981' : '#475569');
-          const badgeFill = isAttack ? '#4c0519' : (isExplicitEdgePatched ? '#064e3b' : '#0f172a');
-          const textFill = isAttack ? '#fda4af' : (isExplicitEdgePatched ? '#6ee7b7' : '#e2e8f0');
+          const badgeStroke = isAttack ? '#f43f5e' : (isProbing ? '#f59e0b' : (isExplicitEdgePatched ? '#10b981' : '#475569'));
+          const badgeFill = isAttack ? '#4c0519' : (isProbing ? '#451a03' : (isExplicitEdgePatched ? '#064e3b' : '#0f172a'));
+          const textFill = isAttack ? '#fda4af' : (isProbing ? '#fde68a' : (isExplicitEdgePatched ? '#6ee7b7' : '#e2e8f0'));
           const weightText = isExplicitEdgePatched ? 'FIX' : String(edge.weight);
 
           edgesMarkup += `
@@ -2587,11 +2752,23 @@
             stroke = '#f59e0b';
           }
 
-          if (isAttack) {
+          const isScanning = simState.scanningNode === node.id;
+          const isVisited = simState.visitedNodes.has(node.id);
+
+          if (isScanning) {
+            stroke = '#fbbf24';
+            strokeWidth = 3.5;
+            fill = '#451a03';
+            glowClass = 'scan-glow';
+          } else if (isAttack) {
             stroke = '#f43f5e';
             strokeWidth = 3.2;
             glowClass = 'attack-glow';
             if (node.type !== 'source') fill = '#4c0519';
+          } else if (isVisited && simState.isAnimating) {
+            stroke = '#22d3ee';
+            strokeWidth = 2.6;
+            fill = '#082f49';
           }
 
           if (isPatched) {
@@ -2690,6 +2867,11 @@
       });
 
       btnResetNet.addEventListener('click', () => {
+        simState.animToken++;
+        simState.isAnimating = false;
+        simState.scanningNode = null;
+        simState.visitedNodes.clear();
+        simState.probingEdges.clear();
         simState.defenseMode = false;
         simState.patchedNodes.clear();
         simState.patchedEdges.clear();
