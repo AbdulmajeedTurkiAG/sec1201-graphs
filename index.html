@@ -944,38 +944,52 @@
       text-align: center;
     }
 
-    /* Print / PDF Export Formatting */
+    /* Print / PDF Export Formatting (Safari iPad + Desktop Chrome/Edge) */
     @page {
-      size: 1280px 720px;
+      size: landscape;
       margin: 0;
     }
 
     @media print {
-      html, body {
-        width: 1280px !important;
-        height: auto !important;
-        overflow: visible !important;
-        background: #060b16 !important;
+      * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      html, body {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #060b16 !important;
       }
 
       .app-shell {
+        position: static !important;
+        inset: auto !important;
         display: block !important;
-        width: 1280px !important;
+        width: 100% !important;
         height: auto !important;
         overflow: visible !important;
         background: #060b16 !important;
       }
 
       .stage-viewport {
+        position: static !important;
         display: block !important;
+        width: 100% !important;
+        height: auto !important;
         padding: 0 !important;
         overflow: visible !important;
       }
 
       .stage-sizer {
-        width: 1280px !important;
+        position: static !important;
+        width: 100% !important;
         height: auto !important;
         box-shadow: none !important;
         border-radius: 0 !important;
@@ -984,7 +998,9 @@
 
       .deck-stage {
         position: static !important;
-        width: 1280px !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100% !important;
         height: auto !important;
         transform: none !important;
         overflow: visible !important;
@@ -993,17 +1009,24 @@
       .slide {
         display: flex !important;
         position: relative !important;
+        inset: auto !important;
         width: 1280px !important;
         height: 720px !important;
+        margin: 0 auto !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
         page-break-after: always !important;
         break-after: page !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        background: #070d1a !important;
       }
 
       .slide:last-child {
         page-break-after: auto !important;
         break-after: auto !important;
+      }
+
+      .glass-card {
+        background: rgba(15, 23, 42, 0.92) !important;
       }
 
       .nav-dock,
@@ -2236,7 +2259,10 @@
             pdf.save('SEC1201_Graph_Theory_Presentation.pdf');
             showToast('PDF exported successfully (10 slides)!', 3500);
           } catch (err) {
-            showToast('Direct export failed; opening print dialog...', 3000);
+            showToast('Opening print dialog...', 2500);
+            stageSizer.style.width = '';
+            stageSizer.style.height = '';
+            stage.style.transform = '';
             try { window.print(); } catch (_) {}
           } finally {
             stageSizer.style.width = savedSizerW;
@@ -2248,8 +2274,11 @@
             btnPrint.disabled = false;
           }
         } else {
-          showToast('Opening browser Print / Save as PDF...', 2500);
+          stageSizer.style.width = '';
+          stageSizer.style.height = '';
+          stage.style.transform = '';
           try { window.print(); } catch (_) {}
+          setTimeout(scaleStage, 400);
         }
       });
 
