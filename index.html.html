@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEC1201 — Graph Theory in Cyber Attack Path &amp; Network Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #030712;
+      --bg-navy: #070d1a;
+      --bg-slate: #0f1b33;
+      --glass: rgba(15, 23, 42, 0.62);
+      --glass-strong: rgba(15, 23, 42, 0.82);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-bright: rgba(56, 189, 248, 0.35);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --cyan-dark: #0891b2;
+      --indigo: #818cf8;
+      --crimson: #f43f5e;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Viewport & 16:9 Stage Scaling */
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0c1730 0%, #030712 75%);
+      overflow: hidden;
+    }
+
+    .stage-viewport {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      padding: 10px;
+    }
+
+    .stage-sizer {
+      position: relative;
+      flex-shrink: 0;
+      width: 1280px;
+      height: 720px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(148, 163, 184, 0.16);
+      background: var(--bg-navy);
+    }
+
+    .deck-stage {
+      width: 1280px;
+      height: 720px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      flex-shrink: 0;
+      transform-origin: top left;
+      overflow: hidden;
+      background: var(--bg-navy);
+    }
+
+    /* Slide Base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      display: none;
+      flex-direction: column;
+      padding: 32px 46px 26px 46px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 55% 8%, rgba(244, 63, 94, 0.08) 0%, transparent 32%),
+        linear-gradient(145deg, #060b16 0%, #0b1529 52%, #0e1c36 100%);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Subtle Graph Mesh Watermark */
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='1' fill='none'%3E%3Cline x1='30' y1='40' x2='140' y2='95'/%3E%3Cline x1='140' y1='95' x2='270' y2='55'/%3E%3Cline x1='140' y1='95' x2='95' y2='215'/%3E%3Cline x1='140' y1='95' x2='240' y2='210'/%3E%3Cline x1='95' y1='215' x2='240' y2='210'/%3E%3Cline x1='240' y1='210' x2='295' y2='290'/%3E%3Cline x1='30' y1='40' x2='95' y2='215'/%3E%3C/g%3E%3Cg fill='%2322d3ee' fill-opacity='0.35'%3E%3Ccircle cx='30' cy='40' r='2.5'/%3E%3Ccircle cx='140' cy='95' r='3'/%3E%3Ccircle cx='270' cy='55' r='2.5'/%3E%3Ccircle cx='95' cy='215' r='2.5'/%3E%3Ccircle cx='240' cy='210' r='3'/%3E%3Ccircle cx='295' cy='290' r='2'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 320px 320px;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Slide Header & Footer */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .header-left .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .header-left h2 {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .presenter-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(8, 145, 178, 0.18);
+      color: #bae6fd;
+    }
+
+    .presenter-pill.s2 {
+      border-color: rgba(129, 140, 248, 0.35);
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+    }
+
+    .presenter-pill.s3 {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+    }
+
+    .slide-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-card.accent-cyan {
+      border-color: rgba(34, 211, 238, 0.32);
+      background: linear-gradient(155deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.68));
+    }
+
+    .glass-card.accent-crimson {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: linear-gradient(155deg, rgba(190, 18, 60, 0.16), rgba(15, 23, 42, 0.68));
+    }
+
+    .glass-card.accent-emerald {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(155deg, rgba(5, 150, 105, 0.16), rgba(15, 23, 42, 0.68));
+    }
+
+    .glass-card.accent-indigo {
+      border-color: rgba(129, 140, 248, 0.35);
+      background: linear-gradient(155deg, rgba(79, 70, 229, 0.16), rgba(15, 23, 42, 0.68));
+    }
+
+    .glass-card.accent-amber {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(155deg, rgba(217, 119, 6, 0.15), rgba(15, 23, 42, 0.68));
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .math-box {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(2, 6, 23, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #67e8f9;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .arabic-text {
+      font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+      direction: rtl;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--text-sub);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+    }
+
+    .bullet-list.crimson li::before {
+      background: var(--crimson);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.7);
+    }
+
+    .bullet-list.emerald li::before {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    .bullet-list.amber li::before {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+    }
+
+    .bullet-list li strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.data-table th {
+      text-align: left;
+      padding: 7px 10px;
+      background: rgba(30, 41, 59, 0.85);
+      color: #7dd3fc;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    table.data-table td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text-sub);
+    }
+
+    table.data-table tr.highlight-row td {
+      background: rgba(16, 185, 129, 0.14);
+      color: #ecfdf5;
+      font-weight: 600;
+    }
+
+    /* Slide 1 Specific */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .uqu-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(14, 116, 144, 0.22);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #a5f3fc;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      background: linear-gradient(100deg, #ffffff 15%, #67e8f9 60%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .cover-subtitle {
+      font-size: 19px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      margin-bottom: 22px;
+      max-width: 680px;
+    }
+
+    .course-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      margin-bottom: 28px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e0e7ff;
+    }
+
+    .course-code {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(99, 102, 241, 0.28);
+      color: #a5b4fc;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .member-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 13px;
+      padding: 14px 16px;
+      text-align: right;
+      direction: rtl;
+    }
+
+    .member-role {
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .member-name {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .member-id {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      color: #67e8f9;
+    }
+
+    .member-id.blank {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      color: #94a3b8;
+    }
+
+    /* Slide 8 Interactive Simulator Styles */
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 1.72fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .lab-canvas-card {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .lab-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .mode-banner {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .mode-banner.defense-on {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .sim-svg-wrap {
+      flex: 1;
+      background: rgba(2, 6, 23, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sim-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sim-node {
+      transition: filter 0.2s ease;
+    }
+
+    .sim-node.patchable {
+      cursor: pointer;
+    }
+
+    .sim-node.patchable:hover .node-ring {
+      stroke: #22d3ee;
+      stroke-width: 2.5;
+    }
+
+    .sim-edge-hit {
+      cursor: default;
+    }
+
+    .defense-active .sim-edge-hit {
+      cursor: pointer;
+    }
+
+    .defense-active .sim-edge-hit:hover ~ .edge-badge-bg {
+      stroke: #10b981;
+      stroke-width: 2.2;
+    }
+
+    @keyframes pulseAttack {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.85)); }
+      50% { filter: drop-shadow(0 0 14px rgba(244, 63, 94, 1)); }
+    }
+
+    .attack-glow {
+      animation: pulseAttack 1.6s ease-in-out infinite;
+    }
+
+    .lab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-sim {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-sim:active {
+      transform: scale(0.985);
+    }
+
+    .btn-attack {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      color: #ffffff;
+      border-color: rgba(251, 113, 133, 0.45);
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-attack:hover {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+    }
+
+    .btn-defense {
+      background: rgba(15, 23, 42, 0.88);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-defense:hover {
+      background: rgba(6, 78, 59, 0.45);
+    }
+
+    .btn-defense.active {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border-color: #34d399;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-reset {
+      background: rgba(30, 41, 59, 0.82);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .btn-reset:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #ffffff;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: rgba(2, 6, 23, 0.64);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .metric-value.danger { color: #fb7185; }
+    .metric-value.safe { color: #34d399; }
+    .metric-value.warn { color: #fbbf24; }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(51, 65, 85, 0.65);
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .status-pill.breach {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+
+    .status-pill.secured {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .log-box {
+      flex: 1;
+      min-height: 0;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.3px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .log-box .log-step {
+      margin-bottom: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+    }
+
+    .log-box .log-step:last-child {
+      border-bottom: none;
+    }
+
+    .log-hi { color: #67e8f9; font-weight: 700; }
+    .log-red { color: #fb7185; font-weight: 700; }
+    .log-green { color: #34d399; font-weight: 700; }
+
+    /* References Links */
+    .ref-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ref-list li {
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--text-sub);
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .ref-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .ref-list a {
+      color: #67e8f9;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(103, 232, 249, 0.45);
+    }
+
+    .ref-list a:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    /* Bottom Navigation Dock */
+    .nav-dock {
+      width: 100%;
+      min-height: 50px;
+      background: rgba(7, 13, 26, 0.94);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 6px 16px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .pdf-toast {
+      position: fixed;
+      bottom: 64px;
+      right: 20px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #e0f2fe;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      display: none;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .nav-btn.primary {
+      background: rgba(8, 145, 178, 0.28);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #a5f3fc;
+    }
+
+    .nav-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slide-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slide-dot:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+    }
+
+    .slide-dot.active {
+      background: var(--cyan-dark);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+    }
+
+    .nav-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Print / PDF Export Formatting */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #060b16 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .app-shell {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #060b16 !important;
+      }
+
+      .stage-viewport {
+        display: block !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .stage-sizer {
+        width: 1280px !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+
+      .deck-stage {
+        position: static !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        width: 1280px !important;
+        height: 720px !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .nav-dock {
+        display: none !important;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="stage-viewport" id="stageViewport">
+      <div class="stage-sizer" id="stageSizer">
+      <div class="deck-stage" id="deckStage">
+
+        <!-- ==================== SLIDE 1: COVER ==================== -->
+        <section class="slide active" data-slide="1">
+          <div class="cover-layout">
+            <div>
+              <div class="uqu-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2L3 7v6c0 5.25 3.84 10.16 9 11 5.16-.84 9-5.75 9-11V7l-9-5z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+                <span>Umm Al-Qura University &bull; College of Computing &bull; Dept. of Cybersecurity</span>
+              </div>
+
+              <h1 class="cover-title">Graph Theory in Cybersecurity</h1>
+              <p class="cover-subtitle">
+                Modeling Cyber Attack Paths &amp; Strategic Network Defense using Weighted Directed Graphs, Dijkstra's Algorithm, and Cut-Vertices
+              </p>
+
+              <div class="course-strip">
+                <span class="course-code">SEC1201</span>
+                <span>Discrete Structures for Cybersecurity &mdash; Group Project</span>
+              </div>
+
+              <div class="team-grid">
+                <div class="member-card">
+                  <div class="member-role">Student 1 &bull; Slides 1&ndash;4</div>
+                  <div class="member-name">عبد المجيد الغامدي</div>
+                  <div class="member-id">ID: 448009067</div>
+                </div>
+                <div class="member-card">
+                  <div class="member-role">Student 2 &bull; Slides 5&ndash;7</div>
+                  <div class="member-name">راكان العتيبي</div>
+                  <div class="member-id blank">ID: ____________</div>
+                </div>
+                <div class="member-card">
+                  <div class="member-role">Student 3 &bull; Slides 8&ndash;10</div>
+                  <div class="member-name">مشاري فهد الكحيلاني</div>
+                  <div class="member-id blank">ID: ____________</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Decorative Cyber Graph Visual -->
+            <div class="glass-card accent-cyan" style="height: 540px; display:flex; flex-direction:column; justify-content:space-between; padding:22px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono" style="font-size:12px; color:#67e8f9; font-weight:700;">G = (V, E, w)</span>
+                <span class="presenter-pill" style="font-size:11px;">8 Min Talk + 2 Min Q&amp;A</span>
+              </div>
+
+              <svg viewBox="0 0 380 390" style="width:100%; height:390px;">
+                <defs>
+                  <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <filter id="glowRed" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <!-- Background edges -->
+                <g stroke="#334155" stroke-width="2" stroke-dasharray="5 5">
+                  <line x1="65" y1="75" x2="295" y2="120"/>
+                  <line x1="185" y1="165" x2="310" y2="250"/>
+                  <line x1="75" y1="265" x2="295" y2="120"/>
+                </g>
+                <!-- Active Attack Path -->
+                <g stroke="#f43f5e" stroke-width="3.2" filter="url(#glowRed)">
+                  <line x1="65" y1="75" x2="185" y2="165"/>
+                  <line x1="185" y1="165" x2="105" y2="275"/>
+                  <line x1="105" y1="275" x2="275" y2="320"/>
+                </g>
+                <!-- Defense Shield Ring on Cut-Vertex -->
+                <circle cx="185" cy="165" r="36" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85"/>
+                <!-- Nodes -->
+                <g>
+                  <circle cx="65" cy="75" r="22" fill="#1e1b4b" stroke="#f43f5e" stroke-width="2.5" filter="url(#glowRed)"/>
+                  <text x="65" y="79" text-anchor="middle" fill="#fda4af" font-family="JetBrains Mono" font-size="11" font-weight="700">SRC</text>
+
+                  <circle cx="185" cy="165" r="24" fill="#082f49" stroke="#22d3ee" stroke-width="2.5" filter="url(#glowCyan)"/>
+                  <text x="185" y="169" text-anchor="middle" fill="#a5f3fc" font-family="JetBrains Mono" font-size="11" font-weight="700">DMZ</text>
+
+                  <circle cx="295" cy="120" r="18" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                  <text x="295" y="124" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">VPN</text>
+
+                  <circle cx="105" cy="275" r="21" fill="#0f172a" stroke="#f43f5e" stroke-width="2.5"/>
+                  <text x="105" y="279" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10.5" font-weight="700">ADM</text>
+
+                  <circle cx="310" cy="250" r="18" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                  <text x="310" y="254" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">SRV</text>
+
+                  <circle cx="275" cy="320" r="25" fill="#4c0519" stroke="#f43f5e" stroke-width="2.8" filter="url(#glowRed)"/>
+                  <text x="275" y="324" text-anchor="middle" fill="#ffe4e6" font-family="JetBrains Mono" font-size="11" font-weight="700">DB</text>
+                </g>
+                <!-- Weight Tags -->
+                <g font-family="JetBrains Mono" font-size="11" font-weight="700">
+                  <rect x="115" y="102" width="24" height="19" rx="5" fill="#0f172a" stroke="#f43f5e"/>
+                  <text x="127" y="115" text-anchor="middle" fill="#fda4af">2</text>
+
+                  <rect x="128" y="212" width="24" height="19" rx="5" fill="#0f172a" stroke="#f43f5e"/>
+                  <text x="140" y="225" text-anchor="middle" fill="#fda4af">3</text>
+
+                  <rect x="180" y="294" width="24" height="19" rx="5" fill="#0f172a" stroke="#f43f5e"/>
+                  <text x="192" y="307" text-anchor="middle" fill="#fda4af">2</text>
+                </g>
+              </svg>
+
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); border-top:1px solid rgba(148,163,184,0.16); padding-top:10px;">
+                <span>Theory &rarr; Model &rarr; Live Lab</span>
+                <span class="mono" style="color:#a7f3d0;">Bonus Simulation Included</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 2: INTRODUCTION ==================== -->
+        <section class="slide" data-slide="2">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part A &bull; Theoretical Review</div>
+              <h2>Introduction to Graph Theory</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill">Student 1 &bull; 3.0 min</span>
+              <span class="slide-num">02 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2">
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div class="glass-card accent-cyan">
+                  <div class="card-title">Formal Definition</div>
+                  <div class="math-box" style="margin-bottom:10px;">G = (V, E)</div>
+                  <p style="font-size:14px; color:var(--text-sub); line-height:1.5;">
+                    A <strong>Graph</strong> is a discrete mathematical structure consisting of a finite non-empty set of <strong>Vertices (V)</strong> representing objects, and a set of <strong>Edges (E)</strong> representing relationships or connections between them.
+                  </p>
+                </div>
+
+                <div class="glass-card" style="flex:1;">
+                  <div class="card-title">Why Graph Theory Matters</div>
+                  <ul class="bullet-list">
+                    <li><strong>Models Complex Systems:</strong> Turns large, messy systems (computer networks, GPS roads, social platforms) into clear mathematical structures.</li>
+                    <li><strong>Reveals Hidden Paths:</strong> Lets algorithms calculate shortest routes, bottlenecks, and weak points automatically.</li>
+                    <li><strong>Core to Cybersecurity:</strong> Modern networks are interconnected graphs&mdash;protecting single devices is not enough without mapping how they connect.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="card-title">From Physical Network to Mathematical Graph</div>
+                <svg viewBox="0 0 540 370" style="width:100%; height:350px;">
+                  <!-- Top Box: Real World -->
+                  <rect x="16" y="14" width="508" height="145" rx="14" fill="rgba(30,41,59,0.55)" stroke="rgba(148,163,184,0.22)"/>
+                  <text x="34" y="38" fill="#94a3b8" font-family="Inter" font-size="12" font-weight="700" letter-spacing="0.08em">PHYSICAL WORLD (COMPUTER NETWORK)</text>
+
+                  <!-- Physical icons -->
+                  <g stroke="#38bdf8" stroke-width="2" fill="#0f172a">
+                    <line x1="115" y1="95" x2="245" y2="95" stroke="#475569" stroke-dasharray="4 4"/>
+                    <line x1="295" y1="95" x2="425" y2="95" stroke="#475569" stroke-dasharray="4 4"/>
+                    <!-- Router -->
+                    <rect x="65" y="72" width="50" height="44" rx="8"/>
+                    <text x="90" y="136" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11.5" stroke="none">Router</text>
+                    <!-- Server -->
+                    <rect x="245" y="68" width="50" height="52" rx="8"/>
+                    <line x1="255" y1="84" x2="285" y2="84" stroke="#22d3ee"/>
+                    <line x1="255" y1="96" x2="285" y2="96" stroke="#22d3ee"/>
+                    <text x="270" y="136" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11.5" stroke="none">Web Server</text>
+                    <!-- Database -->
+                    <rect x="425" y="70" width="50" height="48" rx="8"/>
+                    <ellipse cx="450" cy="82" rx="16" ry="5" fill="none" stroke="#818cf8"/>
+                    <text x="450" y="136" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11.5" stroke="none">Database</text>
+                  </g>
+
+                  <!-- Arrow Down -->
+                  <g>
+                    <line x1="270" y1="164" x2="270" y2="200" stroke="#22d3ee" stroke-width="2.5"/>
+                    <polygon points="270,206 263,194 277,194" fill="#22d3ee"/>
+                    <rect x="195" y="172" width="150" height="22" rx="11" fill="#082f49" stroke="#22d3ee"/>
+                    <text x="270" y="187" text-anchor="middle" fill="#a5f3fc" font-family="Inter" font-size="11" font-weight="700">Graph Abstraction</text>
+                  </g>
+
+                  <!-- Bottom Box: Mathematical Graph -->
+                  <rect x="16" y="212" width="508" height="145" rx="14" fill="rgba(8,47,73,0.35)" stroke="rgba(34,211,238,0.35)"/>
+                  <text x="34" y="236" fill="#67e8f9" font-family="JetBrains Mono" font-size="12" font-weight="700">MATHEMATICAL MODEL: G = (V, E)</text>
+
+                  <line x1="115" y1="295" x2="246" y2="295" stroke="#22d3ee" stroke-width="2.8"/>
+                  <polygon points="246,295 236,289 236,301" fill="#22d3ee"/>
+                  <line x1="294" y1="295" x2="426" y2="295" stroke="#818cf8" stroke-width="2.8"/>
+                  <polygon points="426,295 416,289 416,301" fill="#818cf8"/>
+
+                  <circle cx="90" cy="295" r="24" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+                  <text x="90" y="300" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="14" font-weight="700">v1</text>
+
+                  <circle cx="270" cy="295" r="24" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+                  <text x="270" y="300" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="14" font-weight="700">v2</text>
+
+                  <circle cx="450" cy="295" r="24" fill="#0f172a" stroke="#818cf8" stroke-width="2.5"/>
+                  <text x="450" y="300" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="14" font-weight="700">v3</text>
+
+                  <text x="180" y="284" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="12" font-weight="700">e1 (w=2)</text>
+                  <text x="360" y="284" text-anchor="middle" fill="#a5b4fc" font-family="JetBrains Mono" font-size="12" font-weight="700">e2 (w=3)</text>
+                  <text x="270" y="343" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11.5">V = {v1, v2, v3}   |   E = {(v1,v2), (v2,v3)}</text>
+                </svg>
+
+                <div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13px; color:var(--text-sub);">
+                  <strong style="color:#67e8f9;">Project Goal:</strong> Apply discrete graph theory to detect the easiest cyber attack path and identify critical servers to defend.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 3: MATHEMATICAL FOUNDATIONS ==================== -->
+        <section class="slide" data-slide="3">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part A &bull; Theoretical Review</div>
+              <h2>Mathematical Foundations of Graphs</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill">Student 1 &bull; 3.0 min</span>
+              <span class="slide-num">03 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2" style="grid-template-columns: 1.05fr 0.95fr;">
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div class="glass-card" style="padding:14px 18px;">
+                  <div class="card-title" style="color:#67e8f9;">1. Vertices (V) &amp; Edges (E)</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.45;">
+                    <strong>Vertices</strong> are discrete nodes (size <span class="mono">|V| = n</span>). <strong>Edges</strong> are links connecting pairs of vertices (size <span class="mono">|E| = m</span>).
+                  </p>
+                </div>
+
+                <div class="glass-card" style="padding:14px 18px;">
+                  <div class="card-title" style="color:#a5b4fc;">2. Directed Graph (Digraph)</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.45;">
+                    Each edge is an ordered pair <span class="mono">(u, v)</span> with a specific direction (<span class="mono">u &rarr; v</span>). Access from <em>u</em> to <em>v</em> does not imply access back from <em>v</em> to <em>u</em>.
+                  </p>
+                </div>
+
+                <div class="glass-card" style="padding:14px 18px;">
+                  <div class="card-title" style="color:#fbbf24;">3. Weighted Graph</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.45;">
+                    Assigns a numerical cost <span class="mono">w(u, v) &gt; 0</span> to every edge, measuring distance, time, or exploit difficulty.
+                  </p>
+                </div>
+
+                <div class="glass-card accent-cyan" style="padding:14px 18px;">
+                  <div class="card-title" style="color:#67e8f9;">4. Vertex Degree &amp; Handshaking Theorem</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.45; margin-bottom:8px;">
+                    In-degree <span class="mono">deg&minus;(v)</span> counts incoming edges; out-degree <span class="mono">deg+(v)</span> counts outgoing edges.
+                  </p>
+                  <div class="math-box" style="font-size:14px; padding:7px 12px;">&Sigma; deg+(v) = &Sigma; deg&minus;(v) = |E|</div>
+                </div>
+              </div>
+
+              <!-- Right: Labeled SVG Digraph + Verified Degree Table -->
+              <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div class="card-title">Directed Weighted Graph Example (|V|=4, |E|=5)</div>
+                <svg viewBox="0 0 460 225" style="width:100%; height:225px; background:rgba(2,6,23,0.55); border-radius:10px; border:1px solid rgba(148,163,184,0.16);">
+                  <defs>
+                    <marker id="arrCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                    </marker>
+                  </defs>
+                  <!-- Edges -->
+                  <line x1="94" y1="62" x2="206" y2="62" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+                  <line x1="88" y1="78" x2="210" y2="155" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+                  <line x1="230" y1="86" x2="230" y2="144" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+                  <line x1="254" y1="68" x2="364" y2="108" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+                  <line x1="254" y1="164" x2="364" y2="124" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+
+                  <!-- Weight Badges -->
+                  <g font-family="JetBrains Mono" font-size="11.5" font-weight="700">
+                    <rect x="138" y="40" width="24" height="19" rx="5" fill="#0f172a" stroke="#f59e0b"/>
+                    <text x="150" y="53" text-anchor="middle" fill="#fbbf24">3</text>
+
+                    <rect x="128" y="114" width="24" height="19" rx="5" fill="#0f172a" stroke="#f59e0b"/>
+                    <text x="140" y="127" text-anchor="middle" fill="#fbbf24">5</text>
+
+                    <rect x="238" y="106" width="24" height="19" rx="5" fill="#0f172a" stroke="#f59e0b"/>
+                    <text x="250" y="119" text-anchor="middle" fill="#fbbf24">2</text>
+
+                    <rect x="304" y="66" width="24" height="19" rx="5" fill="#0f172a" stroke="#f59e0b"/>
+                    <text x="316" y="79" text-anchor="middle" fill="#fbbf24">6</text>
+
+                    <rect x="304" y="142" width="24" height="19" rx="5" fill="#0f172a" stroke="#f59e0b"/>
+                    <text x="316" y="155" text-anchor="middle" fill="#fbbf24">1</text>
+                  </g>
+
+                  <!-- Nodes -->
+                  <g font-family="JetBrains Mono" font-size="14" font-weight="700">
+                    <circle cx="70" cy="62" r="22" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+                    <text x="70" y="67" text-anchor="middle" fill="#f8fafc">v1</text>
+
+                    <circle cx="230" cy="62" r="22" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+                    <text x="230" y="67" text-anchor="middle" fill="#f8fafc">v2</text>
+
+                    <circle cx="230" cy="170" r="22" fill="#0f172a" stroke="#818cf8" stroke-width="2.5"/>
+                    <text x="230" y="175" text-anchor="middle" fill="#f8fafc">v3</text>
+
+                    <circle cx="388" cy="116" r="22" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+                    <text x="388" y="121" text-anchor="middle" fill="#f8fafc">v4</text>
+                  </g>
+                </svg>
+
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Vertex</th>
+                      <th>In-Degree deg&minus;(v)</th>
+                      <th>Out-Degree deg+(v)</th>
+                      <th>Role in Graph</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="mono" style="color:#67e8f9;font-weight:700;">v1</td><td class="mono">0</td><td class="mono">2</td><td>Entry / Source</td></tr>
+                    <tr><td class="mono" style="color:#67e8f9;font-weight:700;">v2</td><td class="mono">1</td><td class="mono">2</td><td>Intermediate Hub</td></tr>
+                    <tr><td class="mono" style="color:#a5b4fc;font-weight:700;">v3</td><td class="mono">2</td><td class="mono">1</td><td>Intermediate Node</td></tr>
+                    <tr><td class="mono" style="color:#6ee7b7;font-weight:700;">v4</td><td class="mono">2</td><td class="mono">0</td><td>Target / Sink</td></tr>
+                    <tr class="highlight-row"><td>Sum</td><td class="mono">5 (= |E|)</td><td class="mono">5 (= |E|)</td><td>Theorem Verified</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 4: MATRIX & WORKED EXAMPLE ==================== -->
+        <section class="slide" data-slide="4">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part A &bull; Theoretical Review</div>
+              <h2>Matrix Representation &amp; Worked Example</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill">Student 1 &bull; 3.0 min</span>
+              <span class="slide-num">04 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2" style="grid-template-columns: 0.92fr 1.08fr;">
+              <!-- Left: Graph + Adjacency Matrix -->
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div class="glass-card" style="padding:14px 18px;">
+                  <div class="card-title">Sample Weighted Digraph (A &rarr; D)</div>
+                  <svg viewBox="0 0 430 160" style="width:100%; height:152px; background:rgba(2,6,23,0.52); border-radius:10px; border:1px solid rgba(148,163,184,0.16);">
+                    <defs>
+                      <marker id="arrSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                      </marker>
+                      <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+                      </marker>
+                    </defs>
+                    <!-- Non-optimal edges -->
+                    <line x1="76" y1="92" x2="188" y2="120" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrSlate)"/>
+                    <line x1="234" y1="38" x2="348" y2="68" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrSlate)"/>
+                    <!-- Optimal shortest path edges: A->B->C->D -->
+                    <line x1="76" y1="68" x2="188" y2="40" stroke="#10b981" stroke-width="3" marker-end="url(#arrGreen)"/>
+                    <line x1="212" y1="58" x2="212" y2="102" stroke="#10b981" stroke-width="3" marker-end="url(#arrGreen)"/>
+                    <line x1="234" y1="120" x2="348" y2="90" stroke="#10b981" stroke-width="3" marker-end="url(#arrGreen)"/>
+
+                    <!-- Weights -->
+                    <g font-family="JetBrains Mono" font-size="11.5" font-weight="700">
+                      <rect x="118" y="34" width="22" height="18" rx="4" fill="#064e3b" stroke="#10b981"/>
+                      <text x="129" y="47" text-anchor="middle" fill="#6ee7b7">2</text>
+
+                      <rect x="118" y="106" width="22" height="18" rx="4" fill="#0f172a" stroke="#64748b"/>
+                      <text x="129" y="119" text-anchor="middle" fill="#cbd5e1">5</text>
+
+                      <rect x="220" y="71" width="22" height="18" rx="4" fill="#064e3b" stroke="#10b981"/>
+                      <text x="231" y="84" text-anchor="middle" fill="#6ee7b7">1</text>
+
+                      <rect x="284" y="34" width="22" height="18" rx="4" fill="#0f172a" stroke="#64748b"/>
+                      <text x="295" y="47" text-anchor="middle" fill="#cbd5e1">7</text>
+
+                      <rect x="284" y="106" width="22" height="18" rx="4" fill="#064e3b" stroke="#10b981"/>
+                      <text x="295" y="119" text-anchor="middle" fill="#6ee7b7">3</text>
+                    </g>
+
+                    <!-- Nodes -->
+                    <g font-family="JetBrains Mono" font-size="14" font-weight="800">
+                      <circle cx="56" cy="80" r="20" fill="#082f49" stroke="#22d3ee" stroke-width="2.5"/>
+                      <text x="56" y="85" text-anchor="middle" fill="#ffffff">A</text>
+
+                      <circle cx="212" cy="36" r="20" fill="#064e3b" stroke="#10b981" stroke-width="2.5"/>
+                      <text x="212" y="41" text-anchor="middle" fill="#ffffff">B</text>
+
+                      <circle cx="212" cy="124" r="20" fill="#064e3b" stroke="#10b981" stroke-width="2.5"/>
+                      <text x="212" y="129" text-anchor="middle" fill="#ffffff">C</text>
+
+                      <circle cx="370" cy="80" r="20" fill="#064e3b" stroke="#10b981" stroke-width="2.5"/>
+                      <text x="370" y="85" text-anchor="middle" fill="#ffffff">D</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="glass-card" style="flex:1; padding:14px 18px;">
+                  <div class="card-title">Weighted Adjacency Matrix <span class="mono" style="color:#67e8f9; font-size:13px;">A[i][j] = w(i, j)</span></div>
+                  <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
+                    Computers store graphs as an <span class="mono">n &times; n</span> matrix (<span class="mono">&infin;</span> means no direct edge):
+                  </p>
+                  <table class="data-table mono" style="text-align:center;">
+                    <thead>
+                      <tr>
+                        <th style="text-align:center;">From \ To</th>
+                        <th style="text-align:center;">A</th>
+                        <th style="text-align:center;">B</th>
+                        <th style="text-align:center;">C</th>
+                        <th style="text-align:center;">D</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td style="font-weight:700; color:#67e8f9;">A</td><td>0</td><td style="color:#34d399;font-weight:700;">2</td><td>5</td><td>&infin;</td></tr>
+                      <tr><td style="font-weight:700; color:#67e8f9;">B</td><td>&infin;</td><td>0</td><td style="color:#34d399;font-weight:700;">1</td><td>7</td></tr>
+                      <tr><td style="font-weight:700; color:#67e8f9;">C</td><td>&infin;</td><td>&infin;</td><td>0</td><td style="color:#34d399;font-weight:700;">3</td></tr>
+                      <tr><td style="font-weight:700; color:#67e8f9;">D</td><td>&infin;</td><td>&infin;</td><td>&infin;</td><td>0</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Right: Step-by-step Worked Example -->
+              <div class="glass-card accent-emerald" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="card-title">Worked Example: Shortest Path from A to D</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); margin-bottom:12px;">
+                    We iteratively pick the unvisited vertex <span class="mono">u</span> with the smallest known distance <span class="mono">d[u]</span> and relax its outgoing edges: <span class="mono" style="color:#6ee7b7;">d[v] = min(d[v], d[u] + w(u,v))</span>.
+                  </p>
+
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Step</th>
+                        <th>Visited</th>
+                        <th>d[A]</th>
+                        <th>d[B]</th>
+                        <th>d[C]</th>
+                        <th>d[D]</th>
+                        <th>Relaxation Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="mono" style="font-size:12.5px;">
+                      <tr>
+                        <td>Init</td><td>&mdash;</td><td style="color:#67e8f9;font-weight:700;">0</td><td>&infin;</td><td>&infin;</td><td>&infin;</td>
+                        <td style="font-family:Inter;font-size:12px;">Start at source A</td>
+                      </tr>
+                      <tr>
+                        <td>1</td><td style="color:#67e8f9;font-weight:700;">A (0)</td><td>0</td><td style="color:#34d399;font-weight:700;">2</td><td>5</td><td>&infin;</td>
+                        <td style="font-family:Inter;font-size:12px;">B = 0+2 = 2; C = 0+5 = 5</td>
+                      </tr>
+                      <tr>
+                        <td>2</td><td style="color:#34d399;font-weight:700;">B (2)</td><td>0</td><td>2</td><td style="color:#34d399;font-weight:700;">3</td><td>9</td>
+                        <td style="font-family:Inter;font-size:12px;">C = min(5, 2+1) = 3; D = 9</td>
+                      </tr>
+                      <tr>
+                        <td>3</td><td style="color:#34d399;font-weight:700;">C (3)</td><td>0</td><td>2</td><td>3</td><td style="color:#34d399;font-weight:700;">6</td>
+                        <td style="font-family:Inter;font-size:12px;">D = min(9, 3+3) = 6</td>
+                      </tr>
+                      <tr class="highlight-row">
+                        <td>4</td><td>D (6)</td><td>0</td><td>2</td><td>3</td><td>6</td>
+                        <td style="font-family:Inter;font-size:12px;">Target D finalized!</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+                  <div class="math-box" style="border-color:rgba(16,185,129,0.5); color:#6ee7b7; font-size:15px;">
+                    Optimal Path: A &rarr; B &rarr; C &rarr; D &nbsp;|&nbsp; Total Cost = 2 + 1 + 3 = 6
+                  </div>
+                  <div style="font-size:12.5px; color:var(--text-sub); display:flex; justify-content:space-between; padding:0 4px;">
+                    <span>Alternative 1: <span class="mono">A &rarr; C &rarr; D = 8</span></span>
+                    <span>Alternative 2: <span class="mono">A &rarr; B &rarr; D = 9</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 5: REAL-WORLD CYBERSECURITY PROBLEM ==================== -->
+        <section class="slide" data-slide="5">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part B &bull; Real-World Application</div>
+              <h2>The Problem: Lateral Movement in Networks</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill s2">Student 2 &bull; 2.5 min</span>
+              <span class="slide-num">05 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2">
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div class="glass-card accent-crimson">
+                  <div class="card-title" style="color:#fda4af;">What is Lateral Movement? (MITRE ATT&amp;CK TA0008)</div>
+                  <p style="font-size:14.2px; color:var(--text-sub); line-height:1.52;">
+                    Attackers rarely hack a core database directly from the Internet. Instead, they breach one low-priority host (e.g., a public web server or employee PC) and <strong>pivot step-by-step</strong> through internal connections until they reach high-value assets.
+                  </p>
+                </div>
+
+                <div class="glass-card" style="flex:1;">
+                  <div class="card-title">Why Traditional Defenses Miss It</div>
+                  <ul class="bullet-list crimson">
+                    <li><strong>Perimeter Blindness:</strong> Firewalls focus on the outer border, leaving internal east&ndash;west traffic weakly monitored.</li>
+                    <li><strong>Isolated Vulnerability Lists:</strong> Security scanners list bugs per machine, hiding how three "medium" flaws chain into a critical breach.</li>
+                    <li><strong>Defender vs. Attacker Mindset:</strong> Defenders often audit single servers in lists, while attackers navigate the network as a connected graph.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="card-title">Multi-Hop Breach vs. Perimeter Defense</div>
+                <svg viewBox="0 0 530 350" style="width:100%; height:340px;">
+                  <!-- Perimeter Wall -->
+                  <rect x="135" y="20" width="12" height="310" rx="6" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4"/>
+                  <text x="141" y="14" text-anchor="middle" fill="#7dd3fc" font-family="Inter" font-size="10.5" font-weight="700">FIREWALL</text>
+
+                  <!-- Internal Zone -->
+                  <rect x="165" y="25" width="350" height="300" rx="14" fill="rgba(244,63,94,0.06)" stroke="rgba(244,63,94,0.25)"/>
+                  <text x="182" y="48" fill="#fda4af" font-family="Inter" font-size="11.5" font-weight="700" letter-spacing="0.06em">INTERNAL CORPORATE NETWORK (UNSEEN HOPS)</text>
+
+                  <!-- Attack Hops -->
+                  <g stroke="#f43f5e" stroke-width="3">
+                    <line x1="86" y1="165" x2="210" y2="112"/>
+                    <line x1="258" y1="112" x2="328" y2="218"/>
+                    <line x1="372" y1="218" x2="438" y2="132"/>
+                  </g>
+
+                  <!-- Hop labels -->
+                  <g font-family="JetBrains Mono" font-size="10.5" font-weight="700">
+                    <rect x="116" y="114" width="62" height="20" rx="5" fill="#4c0519" stroke="#f43f5e"/>
+                    <text x="147" y="128" text-anchor="middle" fill="#fda4af">Hop 1</text>
+
+                    <rect x="266" y="158" width="62" height="20" rx="5" fill="#4c0519" stroke="#f43f5e"/>
+                    <text x="297" y="172" text-anchor="middle" fill="#fda4af">Hop 2</text>
+
+                    <rect x="382" y="174" width="62" height="20" rx="5" fill="#4c0519" stroke="#f43f5e"/>
+                    <text x="413" y="188" text-anchor="middle" fill="#fda4af">Hop 3</text>
+                  </g>
+
+                  <!-- Nodes -->
+                  <g font-family="Inter" font-size="11" font-weight="700">
+                    <circle cx="60" cy="165" r="28" fill="#4c0519" stroke="#f43f5e" stroke-width="2.5"/>
+                    <text x="60" y="169" text-anchor="middle" fill="#ffe4e6">Attacker</text>
+
+                    <rect x="206" y="84" width="76" height="52" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="244" y="106" text-anchor="middle" fill="#f8fafc">Web</text>
+                    <text x="244" y="121" text-anchor="middle" fill="#fbbf24" font-size="9.5">Med Risk</text>
+
+                    <rect x="312" y="210" width="84" height="52" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="354" y="232" text-anchor="middle" fill="#f8fafc">Admin PC</text>
+                    <text x="354" y="247" text-anchor="middle" fill="#fbbf24" font-size="9.5">Stolen Cred</text>
+
+                    <rect x="424" y="84" width="78" height="56" rx="10" fill="#4c0519" stroke="#f43f5e" stroke-width="2.5"/>
+                    <text x="463" y="109" text-anchor="middle" fill="#ffffff">Core DB</text>
+                    <text x="463" y="125" text-anchor="middle" fill="#fda4af" font-size="9.5">COMPROMISED</text>
+                  </g>
+                </svg>
+
+                <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(244,63,94,0.28); border-radius:10px; padding:10px 14px; font-size:13px; color:var(--text-sub);">
+                  <strong style="color:#fda4af;">Core Insight:</strong> To stop lateral movement, defenders must map every possible attack chain mathematically before attackers use it.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 6: MATHEMATICAL MODELING ==================== -->
+        <section class="slide" data-slide="6">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part B &bull; Real-World Application</div>
+              <h2>Mathematical Modeling: Attack Graphs</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill s2">Student 2 &bull; 2.5 min</span>
+              <span class="slide-num">06 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body" style="justify-content:space-between; gap:16px;">
+            <p style="font-size:15px; color:var(--text-sub); line-height:1.48;">
+              To analyze network risk mathematically, we translate a real corporate infrastructure into a <strong>Weighted Directed Attack Graph</strong> <span class="mono" style="color:#67e8f9;">G = (V, E, w)</span>:
+            </p>
+
+            <div class="grid-3" style="flex:1;">
+              <!-- Pillar 1 -->
+              <div class="glass-card accent-cyan" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span class="mono" style="font-size:22px; font-weight:800; color:#22d3ee;">V</span>
+                    <span style="font-size:11px; font-weight:700; color:#a5f3fc; background:rgba(34,211,238,0.16); padding:4px 9px; border-radius:6px;">VERTICES</span>
+                  </div>
+                  <div class="card-title">Devices &amp; Assets</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.5; margin-bottom:12px;">
+                    Every machine, server, or entry point in the organization becomes a discrete vertex.
+                  </p>
+                  <ul class="bullet-list" style="gap:7px;">
+                    <li style="font-size:13px;"><strong>Source (s):</strong> Attacker / Internet</li>
+                    <li style="font-size:13px;"><strong>Internal:</strong> Web, PCs, File, Admin</li>
+                    <li style="font-size:13px;"><strong>Target (t):</strong> Core Database</li>
+                  </ul>
+                </div>
+                <div class="mono" style="font-size:12px; color:#67e8f9; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px;">|V| = Number of network hosts</div>
+              </div>
+
+              <!-- Pillar 2 -->
+              <div class="glass-card accent-indigo" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span class="mono" style="font-size:22px; font-weight:800; color:#818cf8;">E</span>
+                    <span style="font-size:11px; font-weight:700; color:#c7d2fe; background:rgba(129,140,248,0.18); padding:4px 9px; border-radius:6px;">DIRECTED EDGES</span>
+                  </div>
+                  <div class="card-title">Vulnerabilities &amp; Access</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.5; margin-bottom:12px;">
+                    A directed edge <span class="mono">(u &rarr; v)</span> exists if compromising host <em>u</em> allows an attack or pivot onto host <em>v</em>.
+                  </p>
+                  <ul class="bullet-list" style="gap:7px;">
+                    <li style="font-size:13px;">Unpatched software CVEs</li>
+                    <li style="font-size:13px;">Open SMB, SSH, or RDP ports</li>
+                    <li style="font-size:13px;">Reused admin passwords / tokens</li>
+                  </ul>
+                </div>
+                <div class="mono" style="font-size:12px; color:#a5b4fc; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px;">(u, v) &isin; E &rArr; Exploit path exists</div>
+              </div>
+
+              <!-- Pillar 3 -->
+              <div class="glass-card accent-amber" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span class="mono" style="font-size:22px; font-weight:800; color:#f59e0b;">w(e)</span>
+                    <span style="font-size:11px; font-weight:700; color:#fde68a; background:rgba(245,158,11,0.18); padding:4px 9px; border-radius:6px;">EDGE WEIGHTS</span>
+                  </div>
+                  <div class="card-title">Exploit Difficulty / Cost</div>
+                  <p style="font-size:13.5px; color:var(--text-sub); line-height:1.5; margin-bottom:12px;">
+                    Each edge carries a positive weight <span class="mono">w(e) &isin; [1, 10]</span> representing how hard the exploit is.
+                  </p>
+                  <ul class="bullet-list amber" style="gap:7px;">
+                    <li style="font-size:13px;"><strong>Low (1&ndash;3):</strong> Critical bug, easy exploit</li>
+                    <li style="font-size:13px;"><strong>Medium (4&ndash;6):</strong> Needs credential theft</li>
+                    <li style="font-size:13px;"><strong>High (7&ndash;9):</strong> Hardened / MFA enforced</li>
+                  </ul>
+                </div>
+                <div class="mono" style="font-size:12px; color:#fde68a; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px;">Lower w(e) = Higher Breach Risk</div>
+              </div>
+            </div>
+
+            <!-- Formula Bar -->
+            <div class="glass-card" style="padding:14px 22px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+              <div>
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--cyan); margin-bottom:3px;">Total Attack Path Risk Cost</div>
+                <div style="font-size:13.5px; color:var(--text-sub);">The path with the <strong>minimum sum of weights</strong> is the attacker's easiest route to the target.</div>
+              </div>
+              <div class="math-box" style="white-space:nowrap; font-size:15.5px;">Cost(P) = &Sigma;<sub>e &isin; P</sub> w(e)</div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 7: MATHEMATICAL SOLUTION ==================== -->
+        <section class="slide" data-slide="7">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part B &bull; Real-World Application</div>
+              <h2>Mathematical Solution: Dijkstra &amp; Cut-Vertices</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill s2">Student 2 &bull; 2.5 min</span>
+              <span class="slide-num">07 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2">
+              <!-- Left: Dijkstra -->
+              <div class="glass-card accent-crimson" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="card-title" style="color:#fda4af;">1. Finding the Easiest Attack: Dijkstra's Algorithm</div>
+                  <p style="font-size:14px; color:var(--text-sub); line-height:1.5; margin-bottom:12px;">
+                    Given non-negative exploit costs <span class="mono">w(e) &gt; 0</span>, Dijkstra's greedy algorithm computes the exact minimum-cost path from Entry (<span class="mono">s</span>) to Core Database (<span class="mono">t</span>).
+                  </p>
+                  <div class="math-box" style="border-color:rgba(244,63,94,0.42); color:#fda4af; font-size:14.5px; margin-bottom:14px;">
+                    if d[u] + w(u, v) &lt; d[v] &rArr; d[v] = d[u] + w(u, v)
+                  </div>
+                  <ul class="bullet-list crimson">
+                    <li><strong>Fast Execution:</strong> Runs in <span class="mono">O((|V| + |E|) log |V|)</span> time using a priority queue.</li>
+                    <li><strong>Predicts Attacker Behavior:</strong> Pinpoints the exact chain of servers most likely to be exploited first.</li>
+                    <li><strong>Quantifies Exposure:</strong> Produces a measurable <em>Total Risk Cost</em> before and after security patches.</li>
+                  </ul>
+                </div>
+
+                <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(244,63,94,0.28); border-radius:10px; padding:10px 14px; font-size:12.8px; color:#fecdd3;">
+                  <strong>Red Team View:</strong> "What is the lowest-effort route to the Crown Jewel?"
+                </div>
+              </div>
+
+              <!-- Right: Cut-Vertices & Bridges -->
+              <div class="glass-card accent-emerald" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="card-title" style="color:#6ee7b7;">2. Defending the Network: Cut-Vertices &amp; Bridges</div>
+                  <p style="font-size:14px; color:var(--text-sub); line-height:1.5; margin-bottom:10px;">
+                    A <strong>Cut-Vertex (Articulation Point)</strong> is a node whose removal disconnects the graph into separate components. A <strong>Bridge</strong> is a single edge whose removal disconnects it.
+                  </p>
+
+                  <!-- Mini Before/After Cut-Vertex Diagram -->
+                  <svg viewBox="0 0 490 155" style="width:100%; height:150px; background:rgba(2,6,23,0.55); border-radius:10px; border:1px solid rgba(16,185,129,0.28); margin-bottom:12px;">
+                    <!-- Before -->
+                    <text x="115" y="22" text-anchor="middle" fill="#fda4af" font-family="Inter" font-size="11" font-weight="700">BEFORE PATCH (CONNECTED)</text>
+                    <line x1="48" y1="88" x2="115" y2="88" stroke="#f43f5e" stroke-width="2.5"/>
+                    <line x1="115" y1="88" x2="182" y2="55" stroke="#f43f5e" stroke-width="2.5"/>
+                    <line x1="115" y1="88" x2="182" y2="120" stroke="#f43f5e" stroke-width="2.5"/>
+                    <circle cx="48" cy="88" r="16" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="48" y="92" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11">s</text>
+                    <circle cx="115" cy="88" r="18" fill="#082f49" stroke="#f59e0b" stroke-width="2.5"/>
+                    <text x="115" y="92" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="10.5" font-weight="700">CV</text>
+                    <circle cx="182" cy="55" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+                    <circle cx="182" cy="120" r="16" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="182" y="124" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11">t</text>
+
+                    <!-- Divider Arrow -->
+                    <line x1="224" y1="88" x2="262" y2="88" stroke="#10b981" stroke-width="2.5"/>
+                    <polygon points="268,88 256,82 256,94" fill="#10b981"/>
+
+                    <!-- After -->
+                    <text x="378" y="22" text-anchor="middle" fill="#6ee7b7" font-family="Inter" font-size="11" font-weight="700">ISOLATE CUT-VERTEX (SECURED)</text>
+                    <line x1="308" y1="88" x2="352" y2="88" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <line x1="398" y1="88" x2="442" y2="55" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <line x1="398" y1="88" x2="442" y2="120" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <circle cx="308" cy="88" r="16" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="308" y="92" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11">s</text>
+                    <circle cx="375" cy="88" r="18" fill="#064e3b" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 2"/>
+                    <text x="375" y="92" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10" font-weight="700">FIX</text>
+                    <circle cx="442" cy="55" r="14" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                    <circle cx="442" cy="120" r="16" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+                    <text x="442" y="124" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="11">t</text>
+                  </svg>
+
+                  <ul class="bullet-list emerald">
+                    <li><strong>Maximum Impact, Minimal Budget:</strong> Isolating or patching 1 Cut-Vertex blocks multiple attack paths simultaneously.</li>
+                    <li><strong>Rerouting Penalty:</strong> Patching non-cut nodes still forces attackers onto costlier, slower paths.</li>
+                  </ul>
+                </div>
+
+                <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:10px 14px; font-size:12.8px; color:#a7f3d0;">
+                  <strong>Blue Team View:</strong> "Which single node or edge breaks the attacker's graph?"
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 8: INTERACTIVE LIVE LAB ==================== -->
+        <section class="slide" data-slide="8">
+          <div class="slide-header" style="margin-bottom:14px; padding-bottom:10px;">
+            <div class="header-left">
+              <div class="kicker">Bonus Prototype &bull; Live Mathematical Simulation</div>
+              <h2>Interactive Live Lab: Attack &amp; Defense Simulator</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill s3">Student 3 &bull; 2.5 min</span>
+              <span class="slide-num">08 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="lab-layout">
+              <!-- Left: Interactive SVG Network Graph -->
+              <div class="glass-card lab-canvas-card">
+                <div class="lab-top-bar">
+                  <div class="lab-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#f43f5e;"></span>Attack Path</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>Patched / Isolated</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Cut-Vertex (DMZ)</span>
+                  </div>
+                  <div class="mode-banner" id="modeBanner">Mode: Simulation Ready</div>
+                </div>
+
+                <div class="sim-svg-wrap" id="simSvgWrap">
+                  <svg id="simSvg" class="sim-svg" viewBox="0 0 760 470"></svg>
+                </div>
+              </div>
+
+              <!-- Right: Controls & Real-Time Dijkstra Math Panel -->
+              <div class="lab-panel">
+                <div class="glass-card" style="padding:14px 16px;">
+                  <div class="lab-controls">
+                    <button type="button" class="btn-sim btn-attack" id="btnRunAttack">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                      </svg>
+                      Run Attack (Dijkstra)
+                    </button>
+                    <button type="button" class="btn-sim btn-defense" id="btnDefenseMode">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3z"/>
+                      </svg>
+                      Defense Mode (Patch / Isolate)
+                    </button>
+                    <button type="button" class="btn-sim btn-reset" id="btnResetNet">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                      </svg>
+                      Reset Network
+                    </button>
+                  </div>
+                </div>
+
+                <div class="glass-card" style="flex:1; display:flex; flex-direction:column; padding:14px 16px; min-height:0;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                    <span class="status-pill" id="simStatusPill">READY TO SIMULATE</span>
+                    <span class="mono" style="font-size:11px; color:var(--text-muted);" id="patchedCountLabel">Patched: 0</span>
+                  </div>
+
+                  <div class="metrics-strip" style="margin-bottom:10px;">
+                    <div class="metric-box">
+                      <div class="metric-label">Total Risk Cost</div>
+                      <div class="metric-value" id="metricCost">&mdash;</div>
+                    </div>
+                    <div class="metric-box">
+                      <div class="metric-label">vs Baseline (9)</div>
+                      <div class="metric-value" id="metricDelta">&mdash;</div>
+                    </div>
+                  </div>
+
+                  <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#67e8f9; margin-bottom:5px;">
+                    Dijkstra Step-by-Step Math Log
+                  </div>
+                  <div class="log-box" id="simLogBox">
+                    <div class="log-step">Click <span class="log-red">Run Attack (Dijkstra)</span> to compute the shortest attack path from <span class="log-hi">Internet (N0)</span> to <span class="log-hi">Core DB (N6)</span>.</div>
+                    <div class="log-step">Toggle <span class="log-green">Defense Mode</span> to click any intermediate server (e.g., <span class="log-hi">Public Web Server</span> Cut-Vertex) or vulnerability edge to patch it.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer" style="margin-top:10px;">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Interactive Weighted Directed Graph | 7 Vertices, 10 Directed Edges</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 9: DISCUSSION & LIMITATIONS ==================== -->
+        <section class="slide" data-slide="9">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Part B &bull; Critical Evaluation</div>
+              <h2>Discussion: Benefits &amp; Real-World Limitations</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill s3">Student 3 &bull; 2.5 min</span>
+              <span class="slide-num">09 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2">
+              <!-- Benefits -->
+              <div class="glass-card accent-emerald" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="card-title" style="color:#6ee7b7; font-size:17px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Strengths &amp; Security Value
+                  </div>
+                  <ul class="bullet-list emerald" style="gap:14px; margin-top:12px;">
+                    <li><strong>Proactive Threat Analysis:</strong> Discovers multi-hop breach paths before an attacker exploits them.</li>
+                    <li><strong>Smart Budget Prioritization:</strong> Identifies Cut-Vertices and Bridges so security teams patch the highest-impact servers first.</li>
+                    <li><strong>Measurable Risk Reduction:</strong> Converts security decisions into clear numerical cost increases (e.g., raising risk cost from 9 to 13 or &infin;).</li>
+                    <li><strong>Clear Visual Communication:</strong> Helps SOC analysts and executives understand complex network dependencies immediately.</li>
+                  </ul>
+                </div>
+
+                <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:10px 14px; font-size:13px; color:#a7f3d0;">
+                  <strong>Industry Use:</strong> Powers modern cloud security tools and Active Directory attack-path analyzers.
+                </div>
+              </div>
+
+              <!-- Limitations -->
+              <div class="glass-card accent-amber" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="card-title" style="color:#fde68a; font-size:17px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                      <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    Real-World Limitations
+                  </div>
+                  <ul class="bullet-list amber" style="gap:14px; margin-top:12px;">
+                    <li><strong>Zero-Day Vulnerabilities:</strong> Unknown exploits create hidden edges missing from <span class="mono">E</span>, so the graph cannot predict them in advance.</li>
+                    <li><strong>Dynamic Topologies:</strong> Cloud containers, remote laptops, and temporary permissions change <span class="mono">V</span> and <span class="mono">E</span> every minute.</li>
+                    <li><strong>Weight Estimation Subjectivity:</strong> Turning vulnerability scores (like CVSS) into exact numerical weights <span class="mono">w(e)</span> requires careful tuning.</li>
+                    <li><strong>Scalability:</strong> Enterprise networks with thousands of hosts require automated scanners to build and refresh graphs continuously.</li>
+                  </ul>
+                </div>
+
+                <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(245,158,11,0.28); border-radius:10px; padding:10px 14px; font-size:13px; color:#fef3c7;">
+                  <strong>Key Takeaway:</strong> Attack graphs are strongest when combined with live monitoring (SIEM/EDR) and Zero-Trust architecture.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 10: CONCLUSION & REFERENCES ==================== -->
+        <section class="slide" data-slide="10">
+          <div class="slide-header">
+            <div class="header-left">
+              <div class="kicker">Closing &bull; Summary &amp; Sources</div>
+              <h2>Conclusion &amp; Academic References</h2>
+            </div>
+            <div class="header-right">
+              <span class="presenter-pill s3">Student 3 &bull; 2.5 min</span>
+              <span class="slide-num">10 / 10</span>
+            </div>
+          </div>
+
+          <div class="slide-body" style="justify-content:space-between; gap:14px;">
+            <!-- Key Takeaways -->
+            <div class="grid-3">
+              <div class="glass-card accent-cyan" style="padding:15px 18px;">
+                <div class="mono" style="font-size:11.5px; color:#67e8f9; font-weight:700; margin-bottom:5px;">01 &bull; THEORY</div>
+                <div class="card-title" style="font-size:15px;">Discrete Structures</div>
+                <p style="font-size:13px; color:var(--text-sub); line-height:1.45;">
+                  Weighted directed graphs <span class="mono">G=(V,E,w)</span> and adjacency matrices turn complex networks into clean mathematical models.
+                </p>
+              </div>
+              <div class="glass-card accent-indigo" style="padding:15px 18px;">
+                <div class="mono" style="font-size:11.5px; color:#a5b4fc; font-weight:700; margin-bottom:5px;">02 &bull; APPLICATION</div>
+                <div class="card-title" style="font-size:15px;">Attack &amp; Defense Math</div>
+                <p style="font-size:13px; color:var(--text-sub); line-height:1.45;">
+                  Dijkstra's algorithm reveals the lowest-cost lateral movement path, while Cut-Vertices show where defense breaks the chain.
+                </p>
+              </div>
+              <div class="glass-card accent-emerald" style="padding:15px 18px;">
+                <div class="mono" style="font-size:11.5px; color:#6ee7b7; font-weight:700; margin-bottom:5px;">03 &bull; SIMULATION</div>
+                <div class="card-title" style="font-size:15px;">Verified Live Impact</div>
+                <p style="font-size:13px; color:var(--text-sub); line-height:1.45;">
+                  Our simulator proves how patching one Cut-Vertex disconnects the attacker, while patching internal nodes raises breach cost.
+                </p>
+              </div>
+            </div>
+
+            <!-- Academic References -->
+            <div class="glass-card" style="padding:16px 20px;">
+              <div class="card-title" style="font-size:15px; margin-bottom:10px;">Academic References</div>
+              <ul class="ref-list">
+                <li>
+                  Rosen, K. H. (2019). <em>Discrete Mathematics and Its Applications</em> (8th ed.). McGraw-Hill Education.
+                  <a href="https://cis.temple.edu/~latecki/Courses/CIS2166-Fall25/RosenDiscreteMath8Ed.pdf" target="_blank" rel="noopener">View Textbook Reference</a>
+                </li>
+                <li>
+                  Dijkstra, E. W. (1959). "A Note on Two Problems in Connexion with Graphs." <em>Numerische Mathematik</em>, 1(1), 269&ndash;271.
+                  <a href="https://ir.cwi.nl/pub/9256/9256D.pdf" target="_blank" rel="noopener">Original Paper (CWI PDF)</a>
+                </li>
+                <li>
+                  Phillips, C., &amp; Swiler, L. P. (1998). "A Graph-Based System for Network-Vulnerability Analysis." <em>Proc. New Security Paradigms Workshop (NSPW '98)</em>, ACM.
+                  <a href="https://www.nspw.org/papers/1998/nspw1998-phillips.pdf" target="_blank" rel="noopener">NSPW Paper PDF</a>
+                </li>
+                <li>
+                  The MITRE Corporation (2025). <em>MITRE ATT&amp;CK&reg; Enterprise Tactics: Lateral Movement (TA0008)</em>.
+                  <a href="https://attack.mitre.org/tactics/TA0008/" target="_blank" rel="noopener">attack.mitre.org/tactics/TA0008</a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Q&A Banner -->
+            <div class="glass-card accent-cyan" style="padding:16px 24px; display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div style="font-size:22px; font-weight:800; color:#ffffff; letter-spacing:-0.01em;">Thank You &mdash; Questions &amp; Discussion</div>
+                <div style="font-size:13.5px; color:#a5f3fc; margin-top:2px;">We welcome your questions (2 Minutes Q&amp;A) &bull; SEC1201 Group Project</div>
+              </div>
+              <div class="mono" style="font-size:13px; color:#bae6fd; background:rgba(2,6,23,0.55); border:1px solid rgba(34,211,238,0.35); padding:8px 14px; border-radius:10px;">
+                Umm Al-Qura University
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>SEC1201 &mdash; Discrete Structures for Cybersecurity | Umm Al-Qura University</span>
+            <span>Graph Theory: Cyber Attack Path &amp; Network Defense</span>
+          </div>
+        </section>
+
+      </div>
+      </div>
+    </div>
+
+    <div class="pdf-toast" id="pdfToast"></div>
+
+    <!-- Bottom Navigation Control Dock -->
+    <footer class="nav-dock">
+      <div class="nav-group">
+        <button type="button" class="nav-btn" id="btnPrev" title="Previous Slide (Left Arrow)">&larr; Prev</button>
+        <span class="nav-counter" id="navCounter">01 / 10</span>
+        <button type="button" class="nav-btn primary" id="btnNext" title="Next Slide (Right Arrow)">Next &rarr;</button>
+      </div>
+
+      <div class="nav-dots" id="navDots"></div>
+
+      <div class="nav-group">
+        <button type="button" class="nav-btn" id="btnPrint" title="Export all 10 slides to clean PDF">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          Print / PDF
+        </button>
+        <button type="button" class="nav-btn" id="btnFullscreen" title="Toggle Fullscreen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          Fullscreen
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      /* =========================================================
+         1. SLIDE DECK NAVIGATION & 16:9 RESPONSIVE STAGE SCALING
+      ========================================================= */
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentSlide = 0;
+
+      const stage = document.getElementById('deckStage');
+      const stageSizer = document.getElementById('stageSizer');
+      const viewport = document.getElementById('stageViewport');
+      const pdfToast = document.getElementById('pdfToast');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const navCounter = document.getElementById('navCounter');
+      const navDots = document.getElementById('navDots');
+      const btnPrint = document.getElementById('btnPrint');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      function scaleStage() {
+        const rect = viewport.getBoundingClientRect();
+        const availW = Math.max(rect.width - 20, 200);
+        const availH = Math.max(rect.height - 20, 120);
+        const scale = Math.min(availW / 1280, availH / 720);
+        const w = Math.floor(1280 * scale);
+        const h = Math.floor(720 * scale);
+        stageSizer.style.width = w + 'px';
+        stageSizer.style.height = h + 'px';
+        stage.style.transform = 'scale(' + scale + ')';
+      }
+
+      window.addEventListener('resize', scaleStage);
+      document.addEventListener('fullscreenchange', () => {
+        setTimeout(scaleStage, 60);
+      });
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(scaleStage).observe(viewport);
+      }
+      scaleStage();
+
+      // Build slide jump buttons
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+        dot.textContent = String(i + 1);
+        dot.title = 'Go to Slide ' + (i + 1);
+        dot.addEventListener('click', () => goToSlide(i));
+        navDots.appendChild(dot);
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        slides[currentSlide].classList.remove('active');
+        navDots.children[currentSlide].classList.remove('active');
+        currentSlide = index;
+        slides[currentSlide].classList.add('active');
+        navDots.children[currentSlide].classList.add('active');
+
+        const numStr = String(currentSlide + 1).padStart(2, '0');
+        navCounter.textContent = numStr + ' / ' + String(totalSlides).padStart(2, '0');
+        btnPrev.disabled = currentSlide === 0;
+        btnNext.disabled = currentSlide === totalSlides - 1;
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      function showToast(msg, durationMs) {
+        pdfToast.textContent = msg;
+        pdfToast.style.display = 'block';
+        if (durationMs) {
+          setTimeout(() => { pdfToast.style.display = 'none'; }, durationMs);
+        }
+      }
+
+      btnPrint.addEventListener('click', async () => {
+        if (typeof window.html2canvas === 'function' && window.jspdf && window.jspdf.jsPDF) {
+          const originalHTML = btnPrint.innerHTML;
+          const savedIndex = currentSlide;
+          const savedSizerW = stageSizer.style.width;
+          const savedSizerH = stageSizer.style.height;
+          const savedTransform = stage.style.transform;
+
+          btnPrint.disabled = true;
+          showToast('Preparing 10-slide PDF export...');
+
+          try {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [1280, 720], hotfixes: ['px_scaling'] });
+
+            // Render at native 1280x720 for crisp PDF pages
+            stageSizer.style.width = '1280px';
+            stageSizer.style.height = '720px';
+            stage.style.transform = 'scale(1)';
+
+            for (let i = 0; i < totalSlides; i++) {
+              btnPrint.textContent = 'Exporting ' + (i + 1) + '/' + totalSlides + '...';
+              showToast('Rendering Slide ' + (i + 1) + ' of ' + totalSlides + '...');
+              goToSlide(i);
+              await new Promise(r => setTimeout(r, 80));
+
+              const canvas = await window.html2canvas(slides[i], {
+                width: 1280,
+                height: 720,
+                scale: 1.5,
+                useCORS: true,
+                backgroundColor: '#060b16',
+                logging: false
+              });
+              const imgData = canvas.toDataURL('image/jpeg', 0.92);
+              if (i > 0) pdf.addPage([1280, 720], 'landscape');
+              pdf.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
+            }
+
+            pdf.save('SEC1201_Graph_Theory_Presentation.pdf');
+            showToast('PDF exported successfully (10 slides)!', 3500);
+          } catch (err) {
+            showToast('Direct export failed; opening print dialog...', 3000);
+            try { window.print(); } catch (_) {}
+          } finally {
+            stageSizer.style.width = savedSizerW;
+            stageSizer.style.height = savedSizerH;
+            stage.style.transform = savedTransform;
+            goToSlide(savedIndex);
+            scaleStage();
+            btnPrint.innerHTML = originalHTML;
+            btnPrint.disabled = false;
+          }
+        } else {
+          showToast('Opening browser Print / Save as PDF...', 2500);
+          try { window.print(); } catch (_) {}
+        }
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON' && e.key === ' ') return;
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      goToSlide(0);
+
+      /* =========================================================
+         2. SLIDE 8 INTERACTIVE ATTACK & DEFENSE SIMULATOR
+      ========================================================= */
+      const BASELINE_COST = 9;
+
+      const NODES = [
+        { id: 'N0', label: 'Attacker', sub: 'Internet (s)', x: 82,  y: 235, type: 'source', patchable: false },
+        { id: 'N1', label: 'Public Web', sub: 'DMZ • Cut-Vertex', x: 222, y: 235, type: 'cut', patchable: true },
+        { id: 'N2', label: 'Employee PC', sub: 'Workstation', x: 372, y: 120, type: 'host', patchable: true },
+        { id: 'N5', label: 'Jump Host', sub: 'VPN Server', x: 372, y: 355, type: 'host', patchable: true },
+        { id: 'N3', label: 'File Server', sub: 'Internal SMB', x: 525, y: 112, type: 'host', patchable: true },
+        { id: 'N4', label: 'Admin WS', sub: 'Privileged', x: 525, y: 278, type: 'host', patchable: true },
+        { id: 'N6', label: 'Core DB', sub: 'Target (t)', x: 678, y: 215, type: 'target', patchable: false }
+      ];
+
+      const EDGES = [
+        { id: 'e0', from: 'N0', to: 'N1', weight: 2, label: 'Web CVE' },
+        { id: 'e1', from: 'N1', to: 'N2', weight: 2, label: 'Phishing' },
+        { id: 'e2', from: 'N1', to: 'N5', weight: 6, label: 'SSH Config' },
+        { id: 'e3', from: 'N2', to: 'N3', weight: 2, label: 'SMB Relay' },
+        { id: 'e4', from: 'N2', to: 'N4', weight: 5, label: 'Cred Reuse' },
+        { id: 'e5', from: 'N3', to: 'N4', weight: 1, label: 'PrivEsc' },
+        { id: 'e6', from: 'N3', to: 'N6', weight: 7, label: 'Legacy DB' },
+        { id: 'e7', from: 'N4', to: 'N6', weight: 2, label: 'Admin Token' },
+        { id: 'e8', from: 'N5', to: 'N4', weight: 4, label: 'RDP Pivot' },
+        { id: 'e9', from: 'N5', to: 'N6', weight: 8, label: 'Backup Port' }
+      ];
+
+      const nodeMap = {};
+      NODES.forEach(n => { nodeMap[n.id] = n; });
+
+      const simState = {
+        defenseMode: false,
+        patchedNodes: new Set(),
+        patchedEdges: new Set(),
+        attackPathNodes: new Set(),
+        attackPathEdges: new Set(),
+        hasRun: false,
+        lastCost: null,
+        lastDisconnected: false
+      };
+
+      const simSvg = document.getElementById('simSvg');
+      const simSvgWrap = document.getElementById('simSvgWrap');
+      const modeBanner = document.getElementById('modeBanner');
+      const btnRunAttack = document.getElementById('btnRunAttack');
+      const btnDefenseMode = document.getElementById('btnDefenseMode');
+      const btnResetNet = document.getElementById('btnResetNet');
+      const simStatusPill = document.getElementById('simStatusPill');
+      const patchedCountLabel = document.getElementById('patchedCountLabel');
+      const metricCost = document.getElementById('metricCost');
+      const metricDelta = document.getElementById('metricDelta');
+      const simLogBox = document.getElementById('simLogBox');
+
+      function runDijkstra() {
+        const dist = {};
+        const prevNode = {};
+        const prevEdge = {};
+        const visited = new Set();
+        const logs = [];
+
+        NODES.forEach(n => {
+          dist[n.id] = Infinity;
+          prevNode[n.id] = null;
+          prevEdge[n.id] = null;
+        });
+        dist['N0'] = 0;
+
+        logs.push('<div class="log-step"><span class="log-hi">Init:</span> d[N0]=0, all other vertices = &infin;</div>');
+
+        while (visited.size < NODES.length) {
+          let u = null;
+          let minDist = Infinity;
+          for (const n of NODES) {
+            if (!visited.has(n.id) && !simState.patchedNodes.has(n.id) && dist[n.id] < minDist) {
+              minDist = dist[n.id];
+              u = n.id;
+            }
+          }
+          if (u === null || minDist === Infinity) break;
+          visited.add(u);
+
+          const outEdges = EDGES.filter(e => e.from === u && !simState.patchedEdges.has(e.id) && !simState.patchedNodes.has(e.to));
+          const relaxNotes = [];
+
+          for (const edge of outEdges) {
+            const alt = dist[u] + edge.weight;
+            if (alt < dist[edge.to]) {
+              const oldStr = dist[edge.to] === Infinity ? '&infin;' : String(dist[edge.to]);
+              dist[edge.to] = alt;
+              prevNode[edge.to] = u;
+              prevEdge[edge.to] = edge.id;
+              relaxNotes.push(edge.to + ': ' + oldStr + '&rarr;' + alt);
+            }
+          }
+
+          logs.push(
+            '<div class="log-step"><span class="log-hi">Visit ' + u + '</span> (d=' + dist[u] + ')' +
+            (relaxNotes.length ? ' &rArr; ' + relaxNotes.join(', ') : ' &rArr; no shorter edges') + '</div>'
+          );
+
+          if (u === 'N6') break;
+        }
+
+        simState.attackPathNodes.clear();
+        simState.attackPathEdges.clear();
+        simState.hasRun = true;
+
+        if (dist['N6'] === Infinity) {
+          simState.lastCost = Infinity;
+          simState.lastDisconnected = true;
+          logs.push('<div class="log-step"><span class="log-green">RESULT: NETWORK DISCONNECTED!</span> No valid path reaches Core DB (N6).</div>');
+        } else {
+          simState.lastCost = dist['N6'];
+          simState.lastDisconnected = false;
+          const pathIds = [];
+          let curr = 'N6';
+          while (curr !== null) {
+            pathIds.unshift(curr);
+            simState.attackPathNodes.add(curr);
+            if (prevEdge[curr]) simState.attackPathEdges.add(prevEdge[curr]);
+            curr = prevNode[curr];
+          }
+          const pathNames = pathIds.map(id => nodeMap[id].label).join(' &rarr; ');
+          logs.push('<div class="log-step"><span class="log-red">BREACH PATH:</span> ' + pathNames + ' (Cost = ' + dist['N6'] + ')</div>');
+        }
+
+        updateReadouts(logs.join(''));
+        renderGraph();
+      }
+
+      function updateReadouts(logHtml) {
+        const totalPatched = simState.patchedNodes.size + simState.patchedEdges.size;
+        patchedCountLabel.textContent = 'Patched: ' + totalPatched;
+
+        if (!simState.hasRun) {
+          simStatusPill.textContent = simState.defenseMode ? 'DEFENSE MODE ACTIVE' : 'READY TO SIMULATE';
+          simStatusPill.className = 'status-pill' + (simState.defenseMode ? ' secured' : '');
+          metricCost.textContent = '—';
+          metricCost.className = 'metric-value';
+          metricDelta.textContent = '—';
+          metricDelta.className = 'metric-value';
+        } else if (simState.lastDisconnected) {
+          simStatusPill.textContent = 'NETWORK DISCONNECTED';
+          simStatusPill.className = 'status-pill secured';
+          metricCost.textContent = '∞';
+          metricCost.className = 'metric-value safe';
+          metricDelta.textContent = 'BLOCKED';
+          metricDelta.className = 'metric-value safe';
+        } else {
+          simStatusPill.textContent = 'BREACH PATH FOUND';
+          simStatusPill.className = 'status-pill breach';
+          metricCost.textContent = String(simState.lastCost);
+          metricCost.className = 'metric-value danger';
+          const diff = simState.lastCost - BASELINE_COST;
+          if (diff === 0) {
+            metricDelta.textContent = 'Baseline';
+            metricDelta.className = 'metric-value danger';
+          } else {
+            metricDelta.textContent = '+' + diff + ' Cost';
+            metricDelta.className = 'metric-value warn';
+          }
+        }
+
+        if (logHtml) {
+          simLogBox.innerHTML = logHtml;
+        }
+      }
+
+      function renderGraph() {
+        simSvgWrap.classList.toggle('defense-active', simState.defenseMode);
+        modeBanner.className = 'mode-banner' + (simState.defenseMode ? ' defense-on' : '');
+        modeBanner.textContent = simState.defenseMode
+          ? 'Defense Mode ON: Click any intermediate server or edge to patch'
+          : 'Mode: Simulation Ready';
+
+        const defs = `
+          <defs>
+            <marker id="simArrBase" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+            <marker id="simArrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+            </marker>
+            <marker id="simArrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+            </marker>
+          </defs>
+        `;
+
+        // Render Edges
+        let edgesMarkup = '';
+        EDGES.forEach(edge => {
+          const a = nodeMap[edge.from];
+          const b = nodeMap[edge.to];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy);
+          const ux = dx / len;
+          const uy = dy / len;
+
+          const startOffset = 35;
+          const endOffset = 38;
+          const x1 = a.x + ux * startOffset;
+          const y1 = a.y + uy * startOffset;
+          const x2 = b.x - ux * endOffset;
+          const y2 = b.y - uy * endOffset;
+
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+
+          const isPatched = simState.patchedEdges.has(edge.id) || simState.patchedNodes.has(edge.from) || simState.patchedNodes.has(edge.to);
+          const isExplicitEdgePatched = simState.patchedEdges.has(edge.id);
+          const isAttack = simState.attackPathEdges.has(edge.id);
+
+          let stroke = '#475569';
+          let strokeWidth = 2.3;
+          let dash = '';
+          let marker = 'url(#simArrBase)';
+          let cls = '';
+
+          if (isAttack) {
+            stroke = '#f43f5e';
+            strokeWidth = 3.8;
+            marker = 'url(#simArrRed)';
+            cls = 'attack-glow';
+          } else if (isPatched) {
+            stroke = isExplicitEdgePatched ? '#10b981' : '#334155';
+            strokeWidth = 2;
+            dash = '6 5';
+            marker = isExplicitEdgePatched ? 'url(#simArrGreen)' : 'url(#simArrBase)';
+          }
+
+          const badgeStroke = isAttack ? '#f43f5e' : (isExplicitEdgePatched ? '#10b981' : '#475569');
+          const badgeFill = isAttack ? '#4c0519' : (isExplicitEdgePatched ? '#064e3b' : '#0f172a');
+          const textFill = isAttack ? '#fda4af' : (isExplicitEdgePatched ? '#6ee7b7' : '#e2e8f0');
+          const weightText = isExplicitEdgePatched ? 'FIX' : String(edge.weight);
+
+          edgesMarkup += `
+            <g class="sim-edge-group" data-edge-id="${edge.id}">
+              <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                    stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" marker-end="${marker}" class="${cls}"/>
+              <line class="sim-edge-hit" data-edge-id="${edge.id}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                    stroke="transparent" stroke-width="18"/>
+              <rect class="edge-badge-bg sim-edge-hit" data-edge-id="${edge.id}" x="${(mx - 16).toFixed(1)}" y="${(my - 11).toFixed(1)}" width="32" height="22" rx="6"
+                    fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1.6"/>
+              <text class="sim-edge-hit" data-edge-id="${edge.id}" x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle"
+                    fill="${textFill}" font-family="JetBrains Mono" font-size="11.5" font-weight="700">${weightText}</text>
+            </g>
+          `;
+        });
+
+        // Render Nodes
+        let nodesMarkup = '';
+        NODES.forEach(node => {
+          const isPatched = simState.patchedNodes.has(node.id);
+          const isAttack = simState.attackPathNodes.has(node.id);
+          const canClick = simState.defenseMode && node.patchable;
+
+          let fill = '#0f172a';
+          let stroke = '#38bdf8';
+          let strokeWidth = 2.4;
+          let glowClass = '';
+
+          if (node.type === 'source') {
+            fill = '#3b0764';
+            stroke = '#f43f5e';
+          } else if (node.type === 'target') {
+            fill = isAttack ? '#4c0519' : '#082f49';
+            stroke = isAttack ? '#f43f5e' : '#818cf8';
+          } else if (node.type === 'cut') {
+            stroke = '#f59e0b';
+          }
+
+          if (isAttack) {
+            stroke = '#f43f5e';
+            strokeWidth = 3.2;
+            glowClass = 'attack-glow';
+            if (node.type !== 'source') fill = '#4c0519';
+          }
+
+          if (isPatched) {
+            fill = '#064e3b';
+            stroke = '#10b981';
+            strokeWidth = 2.8;
+            glowClass = '';
+          }
+
+          const outerRing = canClick
+            ? `<circle class="node-ring" cx="${node.x}" cy="${node.y}" r="36" fill="none" stroke="${isPatched ? '#10b981' : 'rgba(34,211,238,0.55)'}" stroke-width="1.8" stroke-dasharray="5 3"/>`
+            : (node.type === 'cut' && !isPatched ? `<circle cx="${node.x}" cy="${node.y}" r="36" fill="none" stroke="rgba(245,158,11,0.45)" stroke-width="1.5" stroke-dasharray="4 4"/>` : '');
+
+          const statusTag = isPatched
+            ? `<rect x="${node.x - 28}" y="${node.y - 44}" width="56" height="16" rx="4" fill="#065f46" stroke="#34d399"/><text x="${node.x}" y="${node.y - 33}" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="9.5" font-weight="700">ISOLATED</text>`
+            : '';
+
+          nodesMarkup += `
+            <g class="sim-node ${canClick ? 'patchable' : ''} ${glowClass}" data-node-id="${node.id}">
+              ${outerRing}
+              <circle cx="${node.x}" cy="${node.y}" r="30" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"/>
+              <text x="${node.x}" y="${node.y - 4}" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="11.5" font-weight="800">${node.id}</text>
+              <text x="${node.x}" y="${node.y + 11}" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="9.5" font-weight="600">${node.label}</text>
+              <text x="${node.x}" y="${node.y + 45}" text-anchor="middle" fill="${node.type === 'cut' ? '#fde68a' : '#94a3b8'}" font-family="Inter" font-size="10.5" font-weight="600">${node.sub}</text>
+              ${statusTag}
+            </g>
+          `;
+        });
+
+        simSvg.innerHTML = defs + edgesMarkup + nodesMarkup;
+      }
+
+      // Event Delegation on SVG for Defense Mode Clicks
+      simSvg.addEventListener('click', (e) => {
+        if (!simState.defenseMode) return;
+
+        const nodeEl = e.target.closest('[data-node-id]');
+        if (nodeEl) {
+          const nid = nodeEl.getAttribute('data-node-id');
+          const nodeObj = nodeMap[nid];
+          if (nodeObj && nodeObj.patchable) {
+            if (simState.patchedNodes.has(nid)) {
+              simState.patchedNodes.delete(nid);
+            } else {
+              simState.patchedNodes.add(nid);
+            }
+            simState.attackPathNodes.clear();
+            simState.attackPathEdges.clear();
+            simState.hasRun = false;
+            updateReadouts(
+              '<div class="log-step"><span class="log-green">Defense Updated:</span> ' +
+              (simState.patchedNodes.has(nid) ? 'Isolated ' : 'Restored ') +
+              '<span class="log-hi">' + nodeObj.label + ' (' + nid + ')</span>.</div>' +
+              '<div class="log-step">Click <span class="log-red">Run Attack (Dijkstra)</span> to recalculate the attack path.</div>'
+            );
+            renderGraph();
+          }
+          return;
+        }
+
+        const edgeEl = e.target.closest('[data-edge-id]');
+        if (edgeEl) {
+          const eid = edgeEl.getAttribute('data-edge-id');
+          const edgeObj = EDGES.find(x => x.id === eid);
+          if (edgeObj) {
+            if (simState.patchedEdges.has(eid)) {
+              simState.patchedEdges.delete(eid);
+            } else {
+              simState.patchedEdges.add(eid);
+            }
+            simState.attackPathNodes.clear();
+            simState.attackPathEdges.clear();
+            simState.hasRun = false;
+            updateReadouts(
+              '<div class="log-step"><span class="log-green">Vulnerability Edge Updated:</span> ' +
+              (simState.patchedEdges.has(eid) ? 'Patched ' : 'Re-opened ') +
+              '<span class="log-hi">' + edgeObj.from + ' &rarr; ' + edgeObj.to + ' (' + edgeObj.label + ')</span>.</div>' +
+              '<div class="log-step">Click <span class="log-red">Run Attack (Dijkstra)</span> to test the updated network.</div>'
+            );
+            renderGraph();
+          }
+        }
+      });
+
+      btnRunAttack.addEventListener('click', () => {
+        runDijkstra();
+      });
+
+      btnDefenseMode.addEventListener('click', () => {
+        simState.defenseMode = !simState.defenseMode;
+        btnDefenseMode.classList.toggle('active', simState.defenseMode);
+        if (!simState.hasRun) {
+          updateReadouts();
+        }
+        renderGraph();
+      });
+
+      btnResetNet.addEventListener('click', () => {
+        simState.defenseMode = false;
+        simState.patchedNodes.clear();
+        simState.patchedEdges.clear();
+        simState.attackPathNodes.clear();
+        simState.attackPathEdges.clear();
+        simState.hasRun = false;
+        simState.lastCost = null;
+        simState.lastDisconnected = false;
+        btnDefenseMode.classList.remove('active');
+        updateReadouts(
+          '<div class="log-step">Network reset to baseline topology (7 vertices, 10 directed edges).</div>' +
+          '<div class="log-step">Click <span class="log-red">Run Attack (Dijkstra)</span> to find the easiest breach path, or enable <span class="log-green">Defense Mode</span>.</div>'
+        );
+        renderGraph();
+      });
+
+      renderGraph();
+    })();
+  </script>
+</body>
+</html>
