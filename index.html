@@ -46,12 +46,15 @@
 
     /* Viewport & 16:9 Stage Scaling */
     .app-shell {
-      width: 100vw;
-      height: 100vh;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       background: radial-gradient(circle at 50% 45%, #0c1730 0%, #030712 75%);
       overflow: hidden;
     }
@@ -794,18 +797,55 @@
       border-bottom-color: #ffffff;
     }
 
+    /* Floating Side Touch Arrows for iPad & Projector */
+    .side-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 68px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .side-nav-btn:hover:not(:disabled) {
+      background: rgba(8, 145, 178, 0.45);
+      border-color: rgba(34, 211, 238, 0.65);
+      color: #ffffff;
+    }
+
+    .side-nav-btn:disabled {
+      opacity: 0.22;
+      cursor: not-allowed;
+    }
+
+    .side-nav-btn.left { left: 10px; }
+    .side-nav-btn.right { right: 10px; }
+
     /* Bottom Navigation Dock */
     .nav-dock {
       width: 100%;
-      min-height: 50px;
-      background: rgba(7, 13, 26, 0.94);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      min-height: 52px;
+      background: rgba(7, 13, 26, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px 14px;
-      padding: 6px 16px;
+      padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px)) 16px;
       z-index: 20;
       flex-shrink: 0;
     }
@@ -966,7 +1006,9 @@
         break-after: auto !important;
       }
 
-      .nav-dock {
+      .nav-dock,
+      .side-nav-btn,
+      .pdf-toast {
         display: none !important;
       }
     }
@@ -977,6 +1019,8 @@
 <body>
   <div class="app-shell">
     <div class="stage-viewport" id="stageViewport">
+      <button type="button" class="side-nav-btn left" id="btnSidePrev" aria-label="Previous Slide">&lsaquo;</button>
+      <button type="button" class="side-nav-btn right" id="btnSideNext" aria-label="Next Slide">&rsaquo;</button>
       <div class="stage-sizer" id="stageSizer">
       <div class="deck-stage" id="deckStage">
 
@@ -2057,6 +2101,8 @@
       const pdfToast = document.getElementById('pdfToast');
       const btnPrev = document.getElementById('btnPrev');
       const btnNext = document.getElementById('btnNext');
+      const btnSidePrev = document.getElementById('btnSidePrev');
+      const btnSideNext = document.getElementById('btnSideNext');
       const navCounter = document.getElementById('navCounter');
       const navDots = document.getElementById('navDots');
       const btnPrint = document.getElementById('btnPrint');
@@ -2106,10 +2152,39 @@
         navCounter.textContent = numStr + ' / ' + String(totalSlides).padStart(2, '0');
         btnPrev.disabled = currentSlide === 0;
         btnNext.disabled = currentSlide === totalSlides - 1;
+        btnSidePrev.disabled = currentSlide === 0;
+        btnSideNext.disabled = currentSlide === totalSlides - 1;
       }
 
       btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
       btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+      btnSidePrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      btnSideNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      // iPad / Touch swipe left & right to switch slides
+      let touchStartX = 0;
+      let touchStartY = 0;
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goToSlide(currentSlide + 1);
+            else goToSlide(currentSlide - 1);
+          }
+        }
+      }, { passive: true });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scaleStage);
+      }
 
       function showToast(msg, durationMs) {
         pdfToast.textContent = msg;
