@@ -2259,13 +2259,21 @@
       btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
       btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
 
-      // In Focus Mode: tap RIGHT half of screen = Next slide, tap LEFT half = Prev slide
-      // (Never triggers when clicking interactive buttons, links, or Slide 8 SVG simulator)
+      // In Focus Mode: tap RIGHT/LEFT to flip slides
+      // On Slide 8 (Live Lab), block taps anywhere inside the lab and only allow outer 10% edges so patching never flips slides
       viewport.addEventListener('click', (e) => {
         if (!appShell.classList.contains('focus-mode')) return;
-        if (e.target.closest('button, a, #simSvgWrap, .lab-controls')) return;
+        if (e.target.closest('button, a, #simSvgWrap, .lab-layout, .lab-controls, .lab-panel')) return;
         const rect = viewport.getBoundingClientRect();
         const relX = e.clientX - rect.left;
+        if (currentSlide === 7) {
+          if (relX <= rect.width * 0.10) {
+            goToSlide(currentSlide - 1);
+          } else if (relX >= rect.width * 0.90) {
+            goToSlide(currentSlide + 1);
+          }
+          return;
+        }
         if (relX >= rect.width / 2) {
           goToSlide(currentSlide + 1);
         } else {
@@ -2841,6 +2849,7 @@
 
       // Event Delegation on SVG for Defense Mode Clicks
       simSvg.addEventListener('click', (e) => {
+        e.stopPropagation();
         if (!simState.defenseMode) return;
 
         const nodeEl = e.target.closest('[data-node-id]');
