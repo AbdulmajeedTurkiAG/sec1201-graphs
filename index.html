@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SEC1201 Graphs" />
+  <meta name="theme-color" content="#060b16" />
   <title>SEC1201 — Graph Theory in Cyber Attack Path &amp; Network Defense</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2435,11 +2440,11 @@
       const NODES = [
         { id: 'N0', label: 'Attacker', sub: 'Internet (s)', x: 82,  y: 235, type: 'source', patchable: false },
         { id: 'N1', label: 'Public Web', sub: 'DMZ • Cut-Vertex', x: 222, y: 235, type: 'cut', patchable: true },
-        { id: 'N2', label: 'Employee PC', sub: 'Workstation', x: 372, y: 120, type: 'host', patchable: true },
-        { id: 'N5', label: 'Jump Host', sub: 'VPN Server', x: 372, y: 355, type: 'host', patchable: true },
-        { id: 'N3', label: 'File Server', sub: 'Internal SMB', x: 525, y: 112, type: 'host', patchable: true },
-        { id: 'N4', label: 'Admin WS', sub: 'Privileged', x: 525, y: 278, type: 'host', patchable: true },
-        { id: 'N6', label: 'Core DB', sub: 'Target (t)', x: 678, y: 215, type: 'target', patchable: false }
+        { id: 'N2', label: 'Employee PC', sub: 'Workstation', x: 372, y: 112, type: 'host', patchable: true },
+        { id: 'N5', label: 'Jump Host', sub: 'VPN Server', x: 372, y: 368, type: 'host', patchable: true },
+        { id: 'N3', label: 'File Server', sub: 'Internal SMB', x: 525, y: 108, type: 'host', patchable: true },
+        { id: 'N4', label: 'Admin WS', sub: 'Privileged', x: 525, y: 256, type: 'host', patchable: true },
+        { id: 'N6', label: 'Core DB', sub: 'Target (t)', x: 678, y: 210, type: 'target', patchable: false }
       ];
 
       const EDGES = [
@@ -2452,7 +2457,7 @@
         { id: 'e6', from: 'N3', to: 'N6', weight: 7, label: 'Legacy DB' },
         { id: 'e7', from: 'N4', to: 'N6', weight: 2, label: 'Admin Token' },
         { id: 'e8', from: 'N5', to: 'N4', weight: 4, label: 'RDP Pivot' },
-        { id: 'e9', from: 'N5', to: 'N6', weight: 8, label: 'Backup Port' }
+        { id: 'e9', from: 'N5', to: 'N6', weight: 8, label: 'Backup Port', curve: { cx: 590, cy: 432 } }
       ];
 
       const nodeMap = {};
@@ -2683,21 +2688,36 @@
         EDGES.forEach(edge => {
           const a = nodeMap[edge.from];
           const b = nodeMap[edge.to];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const len = Math.hypot(dx, dy);
-          const ux = dx / len;
-          const uy = dy / len;
+          let pathD = '';
+          let mx = 0;
+          let my = 0;
 
-          const startOffset = 35;
-          const endOffset = 38;
-          const x1 = a.x + ux * startOffset;
-          const y1 = a.y + uy * startOffset;
-          const x2 = b.x - ux * endOffset;
-          const y2 = b.y - uy * endOffset;
-
-          const mx = (x1 + x2) / 2;
-          const my = (y1 + y2) / 2;
+          if (edge.curve) {
+            const cx = edge.curve.cx;
+            const cy = edge.curve.cy;
+            const sdx = cx - a.x, sdy = cy - a.y, slen = Math.hypot(sdx, sdy);
+            const edx = b.x - cx, edy = b.y - cy, elen = Math.hypot(edx, edy);
+            const x1 = a.x + (sdx / slen) * 34;
+            const y1 = a.y + (sdy / slen) * 34;
+            const x2 = b.x - (edx / elen) * 36;
+            const y2 = b.y - (edy / elen) * 36;
+            pathD = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx} ${cy} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+            mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+            my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+          } else {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len = Math.hypot(dx, dy);
+            const ux = dx / len;
+            const uy = dy / len;
+            const x1 = a.x + ux * 35;
+            const y1 = a.y + uy * 35;
+            const x2 = b.x - ux * 38;
+            const y2 = b.y - uy * 38;
+            pathD = `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+            mx = (x1 + x2) / 2;
+            my = (y1 + y2) / 2;
+          }
 
           const isPatched = simState.patchedEdges.has(edge.id) || simState.patchedNodes.has(edge.from) || simState.patchedNodes.has(edge.to);
           const isExplicitEdgePatched = simState.patchedEdges.has(edge.id);
@@ -2714,13 +2734,13 @@
             stroke = '#f43f5e';
             strokeWidth = 3.6;
             marker = 'url(#simArrRed)';
-            underlay = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f43f5e" stroke-width="10" stroke-linecap="round" class="edge-glow-underlay"/>`;
+            underlay = `<path d="${pathD}" fill="none" stroke="#f43f5e" stroke-width="10" stroke-linecap="round" class="edge-glow-underlay"/>`;
           } else if (isProbing) {
             stroke = '#f59e0b';
             strokeWidth = 3.2;
             dash = '7 4';
             marker = 'url(#simArrAmber)';
-            underlay = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" class="scan-glow-underlay"/>`;
+            underlay = `<path d="${pathD}" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" class="scan-glow-underlay"/>`;
           } else if (isPatched) {
             stroke = isExplicitEdgePatched ? '#10b981' : '#334155';
             strokeWidth = 2;
@@ -2736,10 +2756,8 @@
           edgesMarkup += `
             <g class="sim-edge-group" data-edge-id="${edge.id}">
               ${underlay}
-              <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-                    stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" marker-end="${marker}"/>
-              <line class="sim-edge-hit" data-edge-id="${edge.id}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-                    stroke="transparent" stroke-width="18"/>
+              <path d="${pathD}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" marker-end="${marker}"/>
+              <path class="sim-edge-hit" data-edge-id="${edge.id}" d="${pathD}" fill="none" stroke="transparent" stroke-width="18"/>
               <rect class="edge-badge-bg sim-edge-hit" data-edge-id="${edge.id}" x="${(mx - 16).toFixed(1)}" y="${(my - 11).toFixed(1)}" width="32" height="22" rx="6"
                     fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1.6"/>
               <text class="sim-edge-hit" data-edge-id="${edge.id}" x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle"
