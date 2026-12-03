@@ -596,13 +596,14 @@
       stroke-width: 2.2;
     }
 
-    @keyframes pulseAttack {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.85)); }
-      50% { filter: drop-shadow(0 0 14px rgba(244, 63, 94, 1)); }
+    @keyframes pulseGlowOpacity {
+      0%, 100% { opacity: 0.32; }
+      50% { opacity: 0.65; }
     }
 
-    .attack-glow {
-      animation: pulseAttack 1.6s ease-in-out infinite;
+    .edge-glow-underlay {
+      pointer-events: none;
+      animation: pulseGlowOpacity 1.2s ease-in-out infinite;
     }
 
     .lab-panel {
@@ -808,20 +809,17 @@
 
     .focus-pill {
       position: fixed;
-      bottom: 10px;
-      right: 12px;
+      bottom: 8px;
+      right: 10px;
       display: none;
       align-items: center;
-      gap: 4px;
-      padding: 4px 7px;
+      gap: 6px;
+      padding: 3px 6px 3px 10px;
       border-radius: 999px;
-      background: rgba(7, 13, 26, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      background: rgba(7, 13, 26, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       z-index: 40;
-      opacity: 0.75;
+      opacity: 0.65;
       transition: opacity 0.18s ease;
     }
 
@@ -833,15 +831,19 @@
       display: flex;
     }
 
-    .focus-pill-btn {
-      width: 28px;
-      height: 28px;
+    .app-shell.focus-mode .stage-viewport {
+      cursor: pointer;
+    }
+
+    .focus-pill-btn.exit-btn {
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
-      border: 1px solid transparent;
-      background: rgba(30, 41, 59, 0.75);
-      color: #e2e8f0;
-      font-size: 15px;
+      border: none;
+      font-size: 11px;
       font-weight: 700;
+      background: rgba(244, 63, 94, 0.25);
+      color: #fda4af;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -849,56 +851,33 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .focus-pill-btn:hover:not(:disabled) {
-      background: rgba(8, 145, 178, 0.55);
-      color: #ffffff;
-    }
-
-    .focus-pill-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .focus-pill-btn.exit-btn {
-      font-size: 12px;
-      background: rgba(244, 63, 94, 0.2);
-      color: #fda4af;
-      margin-left: 2px;
-    }
-
     .focus-pill-btn.exit-btn:hover {
-      background: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.55);
       color: #ffffff;
     }
 
     .focus-pill-count {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #cbd5e1;
-      padding: 0 5px;
-      min-width: 44px;
-      text-align: center;
     }
 
-    /* Dijkstra Scanning Animation Glow */
-    @keyframes pulseScan {
-      0%, 100% { filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.85)); }
-      50% { filter: drop-shadow(0 0 13px rgba(251, 191, 36, 1)); }
+    /* Safari-safe SVG glow without CSS filter offset bug */
+    .scan-glow-underlay {
+      pointer-events: none;
+      animation: pulseGlowOpacity 0.55s ease-in-out infinite;
     }
 
-    .scan-glow {
-      animation: pulseScan 0.55s ease-in-out infinite;
-    }
-
-    /* Clean Off-Screen PDF Capture Helper */
+    /* Safari-safe PDF Capture Host */
     .pdf-capture-host {
       position: fixed;
       top: 0;
-      left: -9999px;
+      left: 0;
       width: 1280px;
       height: 720px;
       overflow: hidden;
-      z-index: -1;
+      z-index: -10;
+      pointer-events: none;
       background: #060b16;
     }
 
@@ -908,12 +887,18 @@
       inset: auto !important;
       width: 1280px !important;
       height: 720px !important;
+      background: linear-gradient(145deg, #060b16 0%, #0b1529 52%, #0e1c36 100%) !important;
+    }
+
+    .pdf-capture-host .slide::before {
+      display: none !important;
+      background-image: none !important;
     }
 
     .pdf-capture-host .glass-card {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      background: rgba(15, 23, 42, 0.84) !important;
+      background: rgba(15, 23, 42, 0.86) !important;
     }
 
     /* Bottom Navigation Dock */
@@ -2160,11 +2145,9 @@
 
     <div class="pdf-toast" id="pdfToast"></div>
 
-    <!-- Compact Focus Mode Corner Control Pill (Only visible in Focus Mode) -->
+    <!-- Ultra-compact Focus Mode Corner Exit Pill (Tap right/left side of screen to flip slides) -->
     <div class="focus-pill" id="focusPill">
-      <button type="button" class="focus-pill-btn" id="btnFocusPrev" title="Previous Slide">&lsaquo;</button>
       <span class="focus-pill-count" id="focusCounter">01/10</span>
-      <button type="button" class="focus-pill-btn" id="btnFocusNext" title="Next Slide">&rsaquo;</button>
       <button type="button" class="focus-pill-btn exit-btn" id="btnFocusExit" title="Exit Focus Mode">&#10005;</button>
     </div>
 
@@ -2213,8 +2196,6 @@
       const pdfToast = document.getElementById('pdfToast');
       const btnPrev = document.getElementById('btnPrev');
       const btnNext = document.getElementById('btnNext');
-      const btnFocusPrev = document.getElementById('btnFocusPrev');
-      const btnFocusNext = document.getElementById('btnFocusNext');
       const btnFocusExit = document.getElementById('btnFocusExit');
       const focusCounter = document.getElementById('focusCounter');
       const navCounter = document.getElementById('navCounter');
@@ -2268,14 +2249,24 @@
         focusCounter.textContent = numStr + '/' + totStr;
         btnPrev.disabled = currentSlide === 0;
         btnNext.disabled = currentSlide === totalSlides - 1;
-        btnFocusPrev.disabled = currentSlide === 0;
-        btnFocusNext.disabled = currentSlide === totalSlides - 1;
       }
 
       btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
       btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
-      btnFocusPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
-      btnFocusNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      // In Focus Mode: tap RIGHT half of screen = Next slide, tap LEFT half = Prev slide
+      // (Never triggers when clicking interactive buttons, links, or Slide 8 SVG simulator)
+      viewport.addEventListener('click', (e) => {
+        if (!appShell.classList.contains('focus-mode')) return;
+        if (e.target.closest('button, a, #simSvgWrap, .lab-controls')) return;
+        const rect = viewport.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        if (relX >= rect.width / 2) {
+          goToSlide(currentSlide + 1);
+        } else {
+          goToSlide(currentSlide - 1);
+        }
+      });
 
       // iPad / Touch swipe left & right to switch slides
       let touchStartX = 0;
@@ -2326,13 +2317,30 @@
 
             for (let i = 0; i < totalSlides; i++) {
               btnPrint.textContent = 'PDF ' + (i + 1) + '/' + totalSlides + '...';
-              showToast('Exporting Slide ' + (i + 1) + ' of ' + totalSlides + ' (Landscape 16:9)...');
+              showToast('Exporting Slide ' + (i + 1) + ' of ' + totalSlides + ' (16:9 Landscape)...');
 
               captureHost.innerHTML = '';
               const clone = slides[i].cloneNode(true);
               clone.classList.add('active');
+
+              // Fix Safari html2canvas rendering: solid cover title & explicit SVG pixel dimensions
+              const coverTitle = clone.querySelector('.cover-title');
+              if (coverTitle) {
+                coverTitle.style.background = 'none';
+                coverTitle.style.webkitTextFillColor = '#7dd3fc';
+                coverTitle.style.color = '#7dd3fc';
+              }
               captureHost.appendChild(clone);
-              await new Promise(r => setTimeout(r, 60));
+
+              clone.querySelectorAll('svg').forEach(svg => {
+                const r = svg.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                  svg.setAttribute('width', String(Math.round(r.width)));
+                  svg.setAttribute('height', String(Math.round(r.height)));
+                }
+              });
+
+              await new Promise(r => setTimeout(r, 90));
 
               const canvas = await window.html2canvas(clone, {
                 width: 1280,
@@ -2340,16 +2348,25 @@
                 scale: 1.5,
                 useCORS: true,
                 allowTaint: false,
+                foreignObjectRendering: false,
                 backgroundColor: '#060b16',
                 logging: false
               });
-              const imgData = canvas.toDataURL('image/jpeg', 0.93);
+              const imgData = canvas.toDataURL('image/jpeg', 0.92);
               if (i > 0) pdf.addPage([1280, 720], 'landscape');
               pdf.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
             }
 
-            pdf.save('SEC1201_Graph_Theory_Presentation.pdf');
-            showToast('16:9 Landscape PDF downloaded (10 slides)!', 4000);
+            const pdfBlob = pdf.output('blob');
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            const dlLink = document.createElement('a');
+            dlLink.href = blobUrl;
+            dlLink.download = 'SEC1201_Graph_Theory_Presentation.pdf';
+            document.body.appendChild(dlLink);
+            dlLink.click();
+            document.body.removeChild(dlLink);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+            showToast('16:9 Landscape PDF downloaded (10 slides)!', 4500);
           } catch (err) {
             showToast('Using browser print dialog (choose Landscape)...', 3500);
             stageSizer.style.width = '';
@@ -2691,19 +2708,19 @@
           let strokeWidth = 2.3;
           let dash = '';
           let marker = 'url(#simArrBase)';
-          let cls = '';
+          let underlay = '';
 
           if (isAttack) {
             stroke = '#f43f5e';
-            strokeWidth = 3.8;
+            strokeWidth = 3.6;
             marker = 'url(#simArrRed)';
-            cls = 'attack-glow';
+            underlay = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f43f5e" stroke-width="10" stroke-linecap="round" class="edge-glow-underlay"/>`;
           } else if (isProbing) {
             stroke = '#f59e0b';
-            strokeWidth = 3.4;
+            strokeWidth = 3.2;
             dash = '7 4';
             marker = 'url(#simArrAmber)';
-            cls = 'scan-glow';
+            underlay = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" class="scan-glow-underlay"/>`;
           } else if (isPatched) {
             stroke = isExplicitEdgePatched ? '#10b981' : '#334155';
             strokeWidth = 2;
@@ -2718,8 +2735,9 @@
 
           edgesMarkup += `
             <g class="sim-edge-group" data-edge-id="${edge.id}">
+              ${underlay}
               <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-                    stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" marker-end="${marker}" class="${cls}"/>
+                    stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" marker-end="${marker}"/>
               <line class="sim-edge-hit" data-edge-id="${edge.id}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
                     stroke="transparent" stroke-width="18"/>
               <rect class="edge-badge-bg sim-edge-hit" data-edge-id="${edge.id}" x="${(mx - 16).toFixed(1)}" y="${(my - 11).toFixed(1)}" width="32" height="22" rx="6"
@@ -2755,16 +2773,17 @@
           const isScanning = simState.scanningNode === node.id;
           const isVisited = simState.visitedNodes.has(node.id);
 
+          let haloCircle = '';
           if (isScanning) {
             stroke = '#fbbf24';
-            strokeWidth = 3.5;
+            strokeWidth = 3.4;
             fill = '#451a03';
-            glowClass = 'scan-glow';
+            haloCircle = `<circle cx="${node.x}" cy="${node.y}" r="38" fill="none" stroke="#fbbf24" stroke-width="5" class="scan-glow-underlay"/>`;
           } else if (isAttack) {
             stroke = '#f43f5e';
             strokeWidth = 3.2;
-            glowClass = 'attack-glow';
             if (node.type !== 'source') fill = '#4c0519';
+            haloCircle = `<circle cx="${node.x}" cy="${node.y}" r="37" fill="none" stroke="#f43f5e" stroke-width="5" class="edge-glow-underlay"/>`;
           } else if (isVisited && simState.isAnimating) {
             stroke = '#22d3ee';
             strokeWidth = 2.6;
@@ -2787,7 +2806,8 @@
             : '';
 
           nodesMarkup += `
-            <g class="sim-node ${canClick ? 'patchable' : ''} ${glowClass}" data-node-id="${node.id}">
+            <g class="sim-node ${canClick ? 'patchable' : ''}" data-node-id="${node.id}">
+              ${haloCircle}
               ${outerRing}
               <circle cx="${node.x}" cy="${node.y}" r="30" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"/>
               <text x="${node.x}" y="${node.y - 4}" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="11.5" font-weight="800">${node.id}</text>
